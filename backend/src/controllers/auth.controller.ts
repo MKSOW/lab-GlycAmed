@@ -40,6 +40,7 @@ if (!match) return res.status(401).json({ message: 'Identifiants invalides' });
 
 
 const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
+res.cookie('token', token, { httpOnly: true, maxAge: 60*60*1000, secure: process.env.NODE_ENV === 'production' , sameSite: 'strict' });
 res.json({ user: { id: user._id, email: user.email, nom: user.nom, prenom: user.prenom}, token });
 } catch (err) {
 console.error(err);
