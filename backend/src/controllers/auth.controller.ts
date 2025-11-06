@@ -20,7 +20,7 @@ if (existing) return res.status(400).json({ message: 'Email déjà utilisé' });
 
 const user = await createUser(payload);
 const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
-res.status(201).json({ user: { id: user._id, email: user.email, nom: user.nom, prenom: user.prenom}, token });
+res.status(201).json({ user: { id: user._id, email: user.email, firstName: user.firstName, lastName: user.lastName}, token });
 } catch (err) {
 console.error(err);
 res.status(500).json({ message: 'Erreur serveur' });
@@ -41,7 +41,7 @@ if (!match) return res.status(401).json({ message: 'Identifiants invalides' });
 
 const token = jwt.sign({ id: user._id }, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 res.cookie('token', token, { httpOnly: true, maxAge: 60*60*1000, secure: process.env.NODE_ENV === 'production' , sameSite: 'strict' });
-res.json({ user: { id: user._id, email: user.email, nom: user.nom, prenom: user.prenom}, token });
+res.json({ user: { id: user._id, email: user.email, firstName: user.firstName, lastName: user.lastName}, token });
 } catch (err) {
 console.error(err);
 res.status(500).json({ message: 'Erreur serveur' });

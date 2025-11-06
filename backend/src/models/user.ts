@@ -4,16 +4,16 @@ import bcrypt from 'bcrypt';
 
 export interface IUser extends Document {
 email: string;
-nom: string;
-prenom: string;
+firstName: string;
+lastName: string;
 password: string;
 comparePassword(candidate: string): Promise<boolean>;
 }
 
 
 const UserSchema = new Schema<IUser>({
-nom: { type: String, required: true },
-prenom: { type: String, required: true },
+firstName: { type: String, required: true },
+lastName: { type: String, required: true },
 email: { type: String, required: true, unique: true },
 password: { type: String, required: true }
 }, { timestamps: true });

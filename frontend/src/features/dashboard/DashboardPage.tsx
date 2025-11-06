@@ -1,31 +1,52 @@
+// src/features/dashboard/DashboardPage.tsx
 import React from "react";
 import Gauge from "../../components/Gauge";
 import StatCard from "../../components/StatCard";
 import { api } from "../../lib/api";
 
-export default function DashboardPage(){
-  const [data, setData] = React.useState<any | null>(null);
-  const [err, setErr] = React.useState<string | null>(null);
-  React.useEffect(()=> {
-    api.getDashboardToday().then(setData).catch(()=> setErr("Impossible de charger le dashboard"));
-  },[]);
+type TodaySummary = {
+  totalSucre: number;
+  totalCafeine: number;
+  totalCalories: number;
+  totalContributions: number;
+  alerts?: { sugarExceeded: boolean; caffeineExceeded: boolean; bothExceeded: boolean };
+  topProduct?: string;
+  topPlace?: string;
+  recent?: { id: string; text: string; when: string }[];
+};
 
-  const sugars   = data?.totals?.sugars ?? 0;
-  const caffeine = data?.totals?.caffeine ?? 0;
-  const calories = data?.totals?.calories ?? 0;
+export default function DashboardPage() {
+  const [data, setData] = React.useState<TodaySummary | null>(null);
+  const [err, setErr] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    api.getDashboardToday()
+      .then(setData)
+      .catch(() => setErr("Impossible de charger le dashboard"));
+  }, []);
+
+  const sugars   = data?.totalSucre ?? 0;
+  const caffeine = data?.totalCafeine ?? 0;
+  const calories = data?.totalCalories ?? 0;
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold">Bonjour Amed 👋</h1>
         <p className="text-muted">Aujourd’hui — {new Date().toLocaleDateString()}</p>
       </div>
 
-      {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
+      {err && (
+        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">
+          {err}
+        </div>
+      )}
 
+      {/* Gauges */}
       <div className="grid md:grid-cols-3 gap-4">
-        <Gauge label="Sucre" value={sugars} max={50} unit="g"/>
-        <Gauge label="Caféine" value={caffeine} max={400} unit="mg"/>
+        <Gauge label="Sucre" value={sugars} max={50} unit="g" />
+        <Gauge label="Caféine" value={caffeine} max={400} unit="mg" />
         <div className="card p-4">
           <div className="text-sm text-muted">Calories (indicatif)</div>
           <div className="text-3xl font-semibold">{calories} kcal</div>
@@ -33,29 +54,38 @@ export default function DashboardPage(){
         </div>
       </div>
 
+      {/* Alerts */}
       {!!data?.alerts?.bothExceeded && (
-        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">🚨 Toutes les limites dépassées aujourd’hui</div>
+        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">
+          🚨 Toutes les limites dépassées aujourd’hui
+        </div>
       )}
       {!data?.alerts?.bothExceeded && data?.alerts?.sugarExceeded && (
-        <div className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">⚠️ Limite de sucre dépassée aujourd’hui</div>
+        <div className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">
+          ⚠️ Limite de sucre dépassée aujourd’hui
+        </div>
       )}
 
+      {/* Stats secondaires */}
       <div className="grid md:grid-cols-3 gap-4">
-        <StatCard title="Contributions (jour)" value={data?.contributionsCount ?? 0} />
+        <StatCard title="Contributions (jour)" value={data?.totalContributions ?? 0} />
         <StatCard title="Produit le plus consommé" value={data?.topProduct ?? "—"} />
         <StatCard title="Lieu le plus fréquent" value={data?.topPlace ?? "—"} />
       </div>
 
+      {/* Recent feed */}
       <div className="card p-4">
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-semibold">Dernières contributions</h2>
           <a className="text-primary text-sm" href="/feed">Tout voir</a>
         </div>
         <ul className="space-y-3">
-          {(data?.recent ?? []).slice(0,5).map((it:any)=>(
+          {(data?.recent ?? []).slice(0, 5).map((it) => (
             <li key={it.id} className="flex items-center justify-between">
               <span className="text-sm">{it.text}</span>
-              <span className="text-xs text-muted">{new Date(it.when).toLocaleTimeString()}</span>
+              <span className="text-xs text-muted">
+                {new Date(it.when).toLocaleTimeString()}
+              </span>
             </li>
           ))}
           {(!data || (data.recent ?? []).length === 0) && (

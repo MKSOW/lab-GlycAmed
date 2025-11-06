@@ -1,31 +1,69 @@
 import { create } from "zustand";
 import { setToken, clearToken, getToken } from "../../lib/storage";
 import { api } from "../../lib/api";
+
+const MOCK = import.meta.env.VITE_MOCK === "1";
+
+type User = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
 type AuthState = {
-  user: any | null;
+  user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email:string, password:string)=>Promise<void>;
-  register: (d:{firstName:string;lastName:string;email:string;password:string})=>Promise<void>;
-  logout: ()=>void;
-  hydrate: ()=>Promise<void>;
+
+  login: (email: string, password: string) => Promise<void>;
+  register: (d: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
+  logout: () => void;
+  hydrate: () => Promise<void>;
 };
-export const useAuth = create<AuthState>((set)=>({
-  user: null, token: getToken(), loading: false,
-  login: async (email, password)=> {
-    set({loading:true});
-    const { token, user } = await api.login(email, password);
-    setToken(token); set({ user, token, loading:false });
+
+export const useAuth = create<AuthState>((set) => ({
+  user: null,
+  token: getToken() || (MOCK ? "dev" : null),
+  loading: false,
+
+  login: async (email, password) => {
+    set({ loading: true });
+    try {
+      const { token, user } = await api.login(email, password);
+      setToken(token);
+      set({ user, token, loading: false });
+    } catch (e) {
+      set({ loading: false });
+      throw e;
+    }
   },
-  register: async (d)=> {
-    set({loading:true});
-    await api.register(d);
-    const { token, user } = await api.login(d.email, d.password);
-    setToken(token); set({ user, token, loading:false });
+
+  register: async (d) => {
+    set({ loading: true });
+    try {
+      await api.register(d);
+      set({ loading: false });
+    } catch (e) {
+      set({ loading: false });
+      throw e;
+    }
   },
-  logout: ()=> { clearToken(); set({ user:null, token:null }); },
-  hydrate: async ()=> {
-    const token = getToken(); if(!token) return;
-    try { const user = await api.me(); set({ user, token }); } catch { clearToken(); }
-  }
+
+  logout: () => {
+    clearToken();
+    set({ user: null, token: null });
+  },
+
+  hydrate: async () => {
+    try {
+      const user = await api.me();
+      set({ user });
+    } catch {
+      if (!MOCK) {
+        clearToken();
+        set({ user: null, token: null });
+      }
+    }
+  },
 }));

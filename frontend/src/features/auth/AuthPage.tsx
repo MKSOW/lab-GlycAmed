@@ -1,11 +1,10 @@
-// src/features/auth/AuthPage.tsx
 import React from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { useAuth } from "./useAuth";
 
 type TabKey = "login" | "register";
 
-export default function AuthPage() {   // <-- export default OK
+export default function AuthPage() {
   const [params, setParams] = useSearchParams();
   const initialTab = (params.get("tab") as TabKey) || "login";
   const [tab, setTab] = React.useState<TabKey>(initialTab);
@@ -41,7 +40,11 @@ export default function AuthPage() {   // <-- export default OK
           </div>
 
           <div className="p-6">
-            {tab === "login" ? <LoginForm switchToRegister={() => onTab("register")} /> : <RegisterForm switchToLogin={() => onTab("login")} />}
+            {tab === "login" ? (
+              <LoginForm switchToRegister={() => onTab("register")} />
+            ) : (
+              <RegisterForm switchToLogin={() => onTab("login")} />
+            )}
           </div>
         </div>
       </div>
@@ -49,8 +52,7 @@ export default function AuthPage() {   // <-- export default OK
   );
 }
 
-/* --------- FORMS --------- */
-
+/* --------- LOGIN FORM --------- */
 function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
   const nav = useNavigate();
   const { login, loading } = useAuth();
@@ -63,7 +65,7 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
     setErr(null);
     try {
       await login(email, password);
-      nav("/");
+      nav("/"); // redirige au dashboard après connexion réussie
     } catch {
       setErr("Identifiants invalides");
     }
@@ -98,18 +100,21 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
   );
 }
 
+/* --------- REGISTER FORM --------- */
 function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
-  const nav = useNavigate();
   const { register, loading } = useAuth();
   const [form, setForm] = React.useState({ firstName: "", lastName: "", email: "", password: "" });
   const [err, setErr] = React.useState<string | null>(null);
+  const [ok, setOk] = React.useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErr(null);
+    setOk(false);
     try {
       await register(form);
-      nav("/");
+      setOk(true); // ✅ Affiche message de succès
+      switchToLogin(); // ✅ Retour automatique à la connexion
     } catch {
       setErr("Erreur d’inscription");
     }
@@ -118,6 +123,11 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-xl font-semibold">Créer un compte</h2>
+
+      {ok && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm">
+        ✅ Compte créé avec succès ! Connectez-vous pour continuer.
+      </div>}
+
       {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
 
       <div>
