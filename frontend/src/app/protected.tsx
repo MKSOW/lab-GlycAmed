@@ -4,7 +4,7 @@ import { useAuth } from "../features/auth/useAuth";
 /**
  * 🔒 Ce composant vérifie si un utilisateur est connecté.
  * - S’il a un token → on affiche la page enfant
- * - Sinon → on redirige vers /auth?tab=login
+ * - Sinon → on redirige vers /auth?tab=login 
  */
 export default function Protected({ children }: { children: React.ReactNode }) {
   const { token } = useAuth();

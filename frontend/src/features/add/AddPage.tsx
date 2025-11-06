@@ -1,63 +1,199 @@
 import React from "react";
 import { api } from "../../lib/api";
 
-/**
- * Ajouter une consommation via code-barres.
- * Envoie { barcode, lieu, notes } -> POST /api/conso (JWT)
- * Le backend appelle OpenFoodFacts, calcule (sucre/caféine/kcal) et persiste.
- */
+type ProductHit = {
+  id: string;
+  name: string;
+  brand: string;
+  imageUrl: string;
+  barcode: string;
+  nutrientsPer100g: { sugars?: number; caffeine?: number; energy_kcal?: number };
+};
+
 export default function AddPage() {
+  const [modeNoBarcode, setModeNoBarcode] = React.useState(false);
   const [barcode, setBarcode] = React.useState("");
   const [lieu, setLieu] = React.useState("");
   const [notes, setNotes] = React.useState("");
-  const [ok, setOk] = React.useState<string | null>(null);
-  const [err, setErr] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(false);
+  const [qty, setQty] = React.useState<number>(250);
+  const [unit, setUnit] = React.useState<"ml" | "g">("ml");
 
-  const onSubmit = async (e: React.FormEvent) => {
+  // recherche par nom
+  const [query, setQuery] = React.useState("");
+  const [results, setResults] = React.useState<ProductHit[]>([]);
+  const [loadingSearch, setLoadingSearch] = React.useState(false);
+  const [selected, setSelected] = React.useState<ProductHit | null>(null);
+  const [message, setMessage] = React.useState<string | null>(null);
+  const [err, setErr] = React.useState<string | null>(null);
+
+  // debounce recherche
+  React.useEffect(() => {
+    if (!modeNoBarcode) return;
+    setSelected(null);
+    setErr(null);
+    if (!query || query.trim().length < 2) {
+      setResults([]);
+      return;
+    }
+    const t = setTimeout(async () => {
+      try {
+        setLoadingSearch(true);
+        const list = await api.searchProducts(query);
+        setResults(list as unknown as ProductHit[]);
+      } catch (e: any) {
+        setErr("Erreur de recherche produits");
+      } finally {
+        setLoadingSearch(false);
+      }
+    }, 300);
+    return () => clearTimeout(t);
+  }, [query, modeNoBarcode]);
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setOk(null); setErr(null); setLoading(true);
+    setErr(null);
+    setMessage(null);
     try {
-      await api.createConsumption({ barcode, lieu, notes });
-      setOk("✅ Consommation ajoutée !");
-      setBarcode(""); setLieu(""); setNotes("");
-    } catch (e:any) {
-      setErr(e?.message || "❌ Échec de l’ajout (produit introuvable ?)");
-    } finally { setLoading(false); }
-  };
+      if (!modeNoBarcode) {
+        if (!barcode.trim()) throw new Error("Saisis un code-barres");
+        await api.createConsumption({ barcode: barcode.trim(), lieu, notes, qty, unit });
+      } else {
+        if (!selected) throw new Error("Sélectionne un produit");
+        await api.createConsumption({ barcode: selected.barcode, lieu, notes, qty, unit });
+      }
+      setMessage("✅ Contribution enregistrée !");
+      // reset light
+      setBarcode("");
+      setQuery("");
+      setResults([]);
+      setSelected(null);
+      setNotes("");
+    } catch (e: any) {
+      setErr(e?.message || "Erreur d’enregistrement");
+    }
+  }
 
   return (
-    <div className="max-w-lg">
-      <h1 className="text-2xl font-semibold mb-4">Ajouter</h1>
-      <p className="text-sm text-muted mb-6">Saisis un code-barres (OpenFoodFacts) + infos optionnelles.</p>
+    <div className="max-w-2xl mx-auto space-y-6">
+      <header>
+        <h1 className="text-2xl font-semibold">Ajouter une consommation</h1>
+        <p className="text-muted">Avec code-barres ou par recherche du nom.</p>
+      </header>
 
-      <form onSubmit={onSubmit} className="space-y-4">
-        {ok && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm">{ok}</div>}
-        {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
+      <div className="flex items-center gap-3">
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            className="rounded"
+            checked={modeNoBarcode}
+            onChange={(e) => setModeNoBarcode(e.target.checked)}
+          />
+          Je n’ai pas le code-barres
+        </label>
+      </div>
 
-        <div>
-          <label className="label">Code-barres (EAN)</label>
-          <input className="input" value={barcode} onChange={e=>setBarcode(e.target.value)} required placeholder="9002490100070" />
-        </div>
+      <form onSubmit={submit} className="card p-4 space-y-4">
+        {!modeNoBarcode ? (
+          <>
+            <div>
+              <label className="label">Code-barres</label>
+              <input
+                className="input"
+                placeholder="Ex. 9002490100070"
+                value={barcode}
+                onChange={(e) => setBarcode(e.target.value)}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div>
+              <label className="label">Nom de la boisson</label>
+              <input
+                className="input"
+                placeholder="Ex. Red Bull 250ml"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <p className="text-xs text-muted mt-1">
+                Tape au moins 2 caractères, puis sélectionne le bon produit.
+              </p>
+            </div>
 
-        <div>
-          <label className="label">Lieu (optionnel)</label>
-          <input className="input" value={lieu} onChange={e=>setLieu(e.target.value)} placeholder="BU, Distributeur…" />
+            {loadingSearch && <div className="text-sm text-muted">Recherche…</div>}
+
+            {results.length > 0 && (
+              <ul className="divide-y rounded-xl border">
+                {results.map((p) => (
+                  <li
+                    key={p.id}
+                    className={`p-3 flex items-center gap-3 cursor-pointer hover:bg-gray-50 ${
+                      selected?.id === p.id ? "bg-gray-50" : ""
+                    }`}
+                    onClick={() => setSelected(p)}
+                  >
+                    {/* image */}
+                    {p.imageUrl ? (
+                      <img src={p.imageUrl} alt="" className="w-12 h-12 rounded object-cover" />
+                    ) : (
+                      <div className="w-12 h-12 rounded bg-gray-200" />
+                    )}
+                    <div className="flex-1">
+                      <div className="font-medium">{p.name}</div>
+                      <div className="text-xs text-muted">
+                        {p.brand || "—"} • {p.barcode}
+                      </div>
+                    </div>
+                    {selected?.id === p.id && (
+                      <span className="text-xs px-2 py-1 rounded bg-emerald-50 text-emerald-700">
+                        sélectionné
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
+        <div className="grid sm:grid-cols-3 gap-3">
+          <div>
+            <label className="label">Quantité</label>
+            <input
+              type="number"
+              className="input"
+              value={qty}
+              min={10}
+              onChange={(e) => setQty(Number(e.target.value))}
+            />
+          </div>
+          <div>
+            <label className="label">Unité</label>
+            <select className="input" value={unit} onChange={(e) => setUnit(e.target.value as any)}>
+              <option value="ml">ml</option>
+              <option value="g">g</option>
+            </select>
+          </div>
+          <div>
+            <label className="label">Lieu (optionnel)</label>
+            <input className="input" value={lieu} onChange={(e) => setLieu(e.target.value)} />
+          </div>
         </div>
 
         <div>
           <label className="label">Notes (optionnel)</label>
-          <textarea className="input min-h-[90px]" value={notes} onChange={e=>setNotes(e.target.value)} />
+          <textarea className="input" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
 
-        <button className="btn btn-primary" disabled={loading}>
-          {loading ? "Ajout..." : "Ajouter la consommation"}
-        </button>
-      </form>
+        {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
+        {message && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm">{message}</div>}
 
-      <div className="text-xs text-muted mt-6">
-        Astuce : teste avec Red Bull 250ml <code>9002490100070</code>, Monster 500ml <code>0070847811329</code>, Coca 330ml <code>5449000000996</code>.
-      </div>
+        <div className="flex justify-end">
+          <button className="btn btn-primary" type="submit">
+            Enregistrer
+          </button>
+        </div>
+      </form>
     </div>
   );
 }
