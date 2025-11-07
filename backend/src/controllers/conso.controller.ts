@@ -1,12 +1,25 @@
+// src/controllers/conso.controller.ts
 import { Request, Response } from 'express';
-import Conso from '../models/conso';
 import axios from 'axios';
+import Conso from '../models/conso';
 import { AuthRequest } from '../middlewares/auth.middleware';
-import mongoose from 'mongoose';
 
-/**
- * 🧃 Créer une consommation à partir d’un code-barres (OpenFoodFacts)
- */
+/* ─────────── Objectifs & alertes ─────────── */
+const SUGAR_GOAL_G = Number(process.env.DAILY_SUGAR_GOAL_G ?? 50);     // 50 g
+const CAFF_GOAL_MG = Number(process.env.DAILY_CAFFEINE_GOAL_MG ?? 400); // 400 mg
+
+function buildAlerts(totalSucre: number, totalCafeine: number) {
+  const sugarExceeded = totalSucre > SUGAR_GOAL_G;
+  const caffeineExceeded = totalCafeine > CAFF_GOAL_MG;
+  return {
+    sugarExceeded,
+    caffeineExceeded,
+    bothExceeded: sugarExceeded && caffeineExceeded,
+    goals: { sugar_g: SUGAR_GOAL_G, caffeine_mg: CAFF_GOAL_MG },
+  };
+}
+
+/* 1) Créer une conso depuis un code-barres (OpenFoodFacts) */
 export const createConso = async (req: AuthRequest, res: Response) => {
   try {
     const { barcode, lieu, notes } = req.body;
@@ -14,150 +27,122 @@ export const createConso = async (req: AuthRequest, res: Response) => {
     if (!userId) return res.status(400).json({ message: 'Utilisateur non authentifié' });
     if (!barcode) return res.status(400).json({ message: 'Barcode manquant' });
 
-    // 🔎 1️⃣ Appel à OpenFoodFacts
-    const response = await axios.get(`https://world.openfoodfacts.org/api/v0/product/${barcode}.json`);
-    const product = response.data.product;
-    if (!product) return res.status(404).json({ message: 'Produit introuvable sur OpenFoodFacts' });
+    const r = await axios.get(
+      `https://world.openfoodfacts.org/api/v0/product/${barcode}.json`,
+      { timeout: 12000 }
+    );
+    const p = r.data?.product;
+    if (!p) return res.status(404).json({ message: 'Produit introuvable sur OpenFoodFacts' });
 
-    const produit = product.product_name || 'Produit inconnu';
-    const sucre = product.nutriments?.sugars_serving || 0;
-    const cafeine = product.nutriments?.caffeine_serving || 0;
-    const calories = product.nutriments?.['energy-kcal_serving'] || 0;
+    const produit  = p.product_name || 'Produit inconnu';
+    const sucre    = Number(p.nutriments?.sugars_serving ?? 0);
+    const cafeine  = Number(p.nutriments?.caffeine_serving ?? 0);
+    const calories = Number(p.nutriments?.['energy-kcal_serving'] ?? 0);
 
-    // 2️⃣ Création de la consommation
-    const conso = new Conso({
-      produit,
-      sucre,
-      cafeine,
-      calories,
-      lieu,
-      notes,
-      user: userId,
-    });
-
-    await conso.save();
-    res.status(201).json(conso);
+    const conso = await Conso.create({ produit, sucre, cafeine, calories, lieu, notes, user: userId });
+    return res.status(201).json(conso);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur ou produit non trouvé' });
+    console.error('createConso error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur ou produit non trouvé' });
   }
 };
 
-/**
- * 🔍 Liste de toutes les consommations d’un utilisateur connecté
- */
+/* 2) Toutes les conso (admin/tests) */
+export const getConso = async (_req: AuthRequest, res: Response) => {
+  try {
+    const consommations = await Conso.find().sort({ createdAt: -1 });
+    return res.json(consommations);
+  } catch (err) {
+    console.error('getConso error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
+  }
+};
+
+/* 3) Conso de l’utilisateur connecté */
 export const getConsoByUser = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId;
     if (!userId) return res.status(400).json({ message: 'Utilisateur non authentifié' });
 
     const consommations = await Conso.find({ user: userId }).sort({ createdAt: -1 });
-    res.json(consommations);
+    return res.json(consommations);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('getConsoByUser error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
   }
 };
 
-/**
- * 🧾 Liste complète (pour tests ou admin)
- */
-export const getConso = async (_req: AuthRequest, res: Response) => {
+/* 4) Dashboard communautaire du jour */
+export const getDailyStats = async (_req: AuthRequest, res: Response) => {
   try {
-    const consommations = await Conso.find().sort({ createdAt: -1 });
-    res.json(consommations);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur' });
-  }
-};
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-/**
- * 📊 Dashboard du jour : totaux, top produit/lieu, alertes, récentes conso
- */
-export const getDailyStats = async (req: AuthRequest, res: Response) => {
-  try {
-    const userId = req.userId;
-    if (!userId) return res.status(400).json({ message: 'Utilisateur non authentifié' });
+    const consommations = await Conso.find({ createdAt: { $gte: today } })
+      .populate('user', 'firstName lastName email')   // ⬅️ uniquement firstName/lastName
+      .sort({ createdAt: -1 });
 
-    const start = new Date();
-    start.setHours(0, 0, 0, 0);
-    const end = new Date();
-    end.setHours(23, 59, 59, 999);
+    const totalSucre    = consommations.reduce((s, c: any) => s + (c.sucre    || 0), 0);
+    const totalCafeine  = consommations.reduce((s, c: any) => s + (c.cafeine  || 0), 0);
+    const totalCalories = consommations.reduce((s, c: any) => s + (c.calories || 0), 0);
+    const contributionsCount = consommations.length;
 
-    // Totaux du jour
-    const totalsAgg = await Conso.aggregate([
-      { $match: { user: new mongoose.Types.ObjectId(userId), createdAt: { $gte: start, $lte: end } } },
-      {
-        $group: {
-          _id: null,
-          totalSucre: { $sum: "$sucre" },
-          totalCafeine: { $sum: "$cafeine" },
-          totalCalories: { $sum: "$calories" },
-          totalContributions: { $sum: 1 }
-        }
+    // Top produit / lieu
+    const countBy = (arr: any[], key: 'produit' | 'lieu') => {
+      const m = new Map<string, number>();
+      for (const it of arr) {
+        const v = (it[key] || '').toString().trim();
+        if (!v) continue;
+        m.set(v, (m.get(v) ?? 0) + 1);
       }
-    ]);
+      let top: string | null = null, max = 0;
+      for (const [k, v] of m) if (v > max) { max = v; top = k; }
+      return top;
+    };
+    const topProduct = countBy(consommations, 'produit') ?? null;
+    const topPlace   = countBy(consommations, 'lieu')    ?? null;
 
-    const totals = totalsAgg[0] || { totalSucre: 0, totalCafeine: 0, totalCalories: 0, totalContributions: 0 };
+    // “recent” avec nom complet (fallback propre)
+    const recent = consommations.slice(0, 10).map((c: any) => {
+      const u = c.user || {};
+      const first = (u.firstName || '').toString().trim();
+      const last  = (u.lastName  || '').toString().trim();
+      const email = (u.email     || '').toString();
+      const local = email.includes('@') ? email.split('@')[0] : email;
+      const fullName = (first || last) ? `${first} ${last}`.trim() : (local || "Quelqu'un");
+      return {
+        id: String(c._id),
+        text: `${fullName} a ajouté ${c.produit}${c.lieu ? ` • ${c.lieu}` : ''}`,
+        when: c.createdAt,
+        contributor: {
+          id: u?._id ?? null,
+          firstName: first || null,
+          lastName : last  || null,
+          email    : email || null,
+          fullName,
+        },
+      };
+    });
 
-    // Top produit
-    const topProductAgg = await Conso.aggregate([
-      { $match: { user: new mongoose.Types.ObjectId(userId), createdAt: { $gte: start, $lte: end } } },
-      { $group: { _id: "$produit", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 1 }
-    ]);
-    const topProduct = topProductAgg[0]?._id || "—";
+    const alerts = buildAlerts(totalSucre, totalCafeine);
 
-    // Top lieu
-    const topPlaceAgg = await Conso.aggregate([
-      { $match: { user: new mongoose.Types.ObjectId(userId), createdAt: { $gte: start, $lte: end } } },
-      { $group: { _id: "$lieu", count: { $sum: 1 } } },
-      { $sort: { count: -1 } },
-      { $limit: 1 }
-    ]);
-    const topPlace = topPlaceAgg[0]?._id || "—";
-
-    // Dernières contributions
-    const recentDocs = await Conso.find({
-      user: userId,
-      createdAt: { $gte: start, $lte: end }
-    })
-      .sort({ createdAt: -1 })
-      .limit(10)
-      .populate('user', 'nom prenom')
-      .lean();
-
-    const recent = recentDocs.map((c: any) => ({
-      id: String(c._id),
-      when: c.createdAt,
-      text: `${c.user?.prenom || "Quelqu'un"} a ajouté ${c.produit}${c.lieu ? ` • ${c.lieu}` : ""}`
-    }));
-
-    // Alertes OMS
-    const sugarExceeded = (totals.totalSucre || 0) > 50;
-    const caffeineExceeded = (totals.totalCafeine || 0) > 400;
-
-    res.json({
-      totalSucre: totals.totalSucre || 0,
-      totalCafeine: totals.totalCafeine || 0,
-      totalCalories: totals.totalCalories || 0,
-      totalContributions: totals.totalContributions || 0,
-      alerts: { sugarExceeded, caffeineExceeded, bothExceeded: sugarExceeded && caffeineExceeded },
+    return res.json({
+      totalSucre,
+      totalCafeine,
+      totalCalories,
+      contributionsCount,
       topProduct,
       topPlace,
-      recent
+      alerts,
+      recent,
     });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('getDailyStats error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
   }
 };
 
-/**
- * 📅 Statistiques de la semaine
- */
+/* 5) Semaine (perso) */
 export const getWeeklyStats = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId;
@@ -169,26 +154,21 @@ export const getWeeklyStats = async (req: AuthRequest, res: Response) => {
     startOfWeek.setDate(diff);
     startOfWeek.setHours(0, 0, 0, 0);
 
-    const consommations = await Conso.find({
-      user: userId,
-      createdAt: { $gte: startOfWeek }
-    });
+    const consommations = await Conso.find({ user: userId, createdAt: { $gte: startOfWeek } });
 
-    const totalSucre = consommations.reduce((s, c) => s + c.sucre, 0);
-    const totalCafeine = consommations.reduce((s, c) => s + c.cafeine, 0);
-    const totalCalories = consommations.reduce((s, c) => s + c.calories, 0);
+    const totalSucre    = consommations.reduce((s, c) => s + (c.sucre    || 0), 0);
+    const totalCafeine  = consommations.reduce((s, c) => s + (c.cafeine  || 0), 0);
+    const totalCalories = consommations.reduce((s, c) => s + (c.calories || 0), 0);
     const totalContributions = consommations.length;
 
-    res.json({ totalSucre, totalCafeine, totalCalories, totalContributions });
+    return res.json({ totalSucre, totalCafeine, totalCalories, totalContributions });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('getWeeklyStats error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
   }
 };
 
-/**
- * 🗓️ Statistiques du mois
- */
+/* 6) Mois (perso) */
 export const getMonthlyStats = async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId;
@@ -198,19 +178,16 @@ export const getMonthlyStats = async (req: AuthRequest, res: Response) => {
     startOfMonth.setDate(1);
     startOfMonth.setHours(0, 0, 0, 0);
 
-    const consommations = await Conso.find({
-      user: userId,
-      createdAt: { $gte: startOfMonth }
-    });
+    const consommations = await Conso.find({ user: userId, createdAt: { $gte: startOfMonth } });
 
-    const totalSucre = consommations.reduce((s, c) => s + c.sucre, 0);
-    const totalCafeine = consommations.reduce((s, c) => s + c.cafeine, 0);
-    const totalCalories = consommations.reduce((s, c) => s + c.calories, 0);
+    const totalSucre    = consommations.reduce((s, c) => s + (c.sucre    || 0), 0);
+    const totalCafeine  = consommations.reduce((s, c) => s + (c.cafeine  || 0), 0);
+    const totalCalories = consommations.reduce((s, c) => s + (c.calories || 0), 0);
     const totalContributions = consommations.length;
 
-    res.json({ totalSucre, totalCafeine, totalCalories, totalContributions });
+    return res.json({ totalSucre, totalCafeine, totalCalories, totalContributions });
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Erreur serveur' });
+    console.error('getMonthlyStats error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
   }
 };

@@ -3,6 +3,8 @@ import React from "react";
 import Gauge from "../../components/Gauge";
 import StatCard from "../../components/StatCard";
 import { api } from "../../lib/api";
+import { Link } from "react-router-dom";
+
 
 type TodaySummary = {
   totalSucre: number;
@@ -70,29 +72,32 @@ export default function DashboardPage() {
       <div className="grid md:grid-cols-3 gap-4">
         <StatCard title="Contributions (jour)" value={data?.totalContributions ?? 0} />
         <StatCard title="Produit le plus consommé" value={data?.topProduct ?? "—"} />
-        <StatCard title="Lieu le plus fréquent" value={data?.topPlace ?? "—"} />
+        <StatCard title="lieu récemment frequenté" value={data?.topPlace ?? "—"} />
       </div>
 
-      {/* Recent feed */}
-      <div className="card p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="font-semibold">Dernières contributions</h2>
-          <a className="text-primary text-sm" href="/feed">Tout voir</a>
-        </div>
-        <ul className="space-y-3">
-          {(data?.recent ?? []).slice(0, 5).map((it) => (
-            <li key={it.id} className="flex items-center justify-between">
-              <span className="text-sm">{it.text}</span>
-              <span className="text-xs text-muted">
-                {new Date(it.when).toLocaleTimeString()}
-              </span>
-            </li>
-          ))}
-          {(!data || (data.recent ?? []).length === 0) && (
-            <div className="text-sm text-muted">Rien pour le moment.</div>
-          )}
-        </ul>
-      </div>
+      {/* 🕒 Dernières contributions */}
+<div className="card p-4">
+  <div className="flex items-center justify-between mb-3">
+    <h2 className="font-semibold">Dernières contributions</h2>
+<Link to="/feed" className="text-primary text-sm">
+  Tout voir
+</Link>  </div>
+
+  <ul className="space-y-3">
+    {(data?.recent ?? []).slice(0, 5).map((it: any) => (
+      <li key={it.id} className="flex items-center justify-between">
+        {/* on affiche le texte construit côté back avec le nom */}
+        <span className="text-sm">{it.text}</span>
+        <span className="text-xs text-muted">
+          {new Date(it.when).toLocaleTimeString()}
+        </span>
+      </li>
+    ))}
+    {(!data || (data.recent ?? []).length === 0) && (
+      <div className="text-sm text-muted">Rien pour le moment.</div>
+    )}
+  </ul>
+</div>
     </div>
   );
 }

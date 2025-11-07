@@ -4,8 +4,8 @@ import dotenv from 'dotenv';
 import { connectDB } from './config/db';
 import authRoutes from './routes/auth.routes';
 import consoRoutes from './routes/conso.routes';
+import producstRoutes from './routes/products.routes'
 import cookieParser from 'cookie-parser';
-import productsRoutes from './routes/products.routes'
 
 
 dotenv.config();
@@ -21,7 +21,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/conso', consoRoutes);
-app.use('/appi/product', productsRoutes);
+app.use('/api/products', producstRoutes)
 
 app.get('/', (req, res) => res.send({ status: 'ok' }));
 
