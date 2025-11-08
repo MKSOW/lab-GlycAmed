@@ -13,9 +13,11 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const allowedOrigin = process.env.CORS_ORIGIN || '*';
+
 
 app.use(cookieParser());
-app.use(cors());
+app.use(cors({ origin: allowedOrigin, credentials: true }));
 app.use(express.json());
 
 

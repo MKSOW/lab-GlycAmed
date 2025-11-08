@@ -6,7 +6,10 @@ dist-ssr
 **/.env
 **/.env.local
 **/node_modules/
-
+**/.dockerignore
+**/.env.docker
+**/.env.exemple
+**/.env.local
 # Logs
 logs
 *.log
