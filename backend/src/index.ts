@@ -15,21 +15,31 @@ const PORT = process.env.PORT || 3000;
 
 app.set("trust proxy", 1);
 
+// DOIT correspondre exactement à ton front (pas de slash final)
 const allowedOrigin = process.env.CORS_ORIGIN || "https://glycamed.onrender.com";
 
-const corsOptions: cors.CorsOptions = {
-  origin: allowedOrigin,        // 👈 pas de '*', pas de fonction
+// 1) Middleware manuel pour garantir les en-têtes CORS sur TOUTES les requêtes
+app.use((req, res, next) => {
+  res.header("Vary", "Origin"); // bon pour le cache côté proxy
+  res.header("Access-Control-Allow-Origin", allowedOrigin);
+  res.header("Access-Control-Allow-Credentials", "true");
+  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204); // préflight OK
+  }
+  next();
+});
+
+// 2) (optionnel mais OK) cors() en plus — ne casse rien
+app.use(cors({
+  origin: allowedOrigin,
   credentials: true,
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
+  allowedHeaders: ["Content-Type","Authorization"],
   exposedHeaders: ["set-cookie"],
   optionsSuccessStatus: 204,
-};
-
-// ✅ CORS tout en haut
-app.use(cors(corsOptions));
-// ✅ Répondre aux préflights manuellement (belt & suspenders)
-app.options("*", cors(corsOptions));
+}));
 
 app.use(cookieParser());
 app.use(express.json());
