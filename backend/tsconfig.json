@@ -4,17 +4,17 @@
     "module": "CommonJS",
     "rootDir": "src",
     "outDir": "dist",
+    "moduleResolution": "node",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
+
     "strict": true,
-    "moduleResolution": "node",
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true
-    
   },
-  "include": ["src"],
-  "strict": true,
-  "noImplicitAny": true,
-  "strictNullChecks": true,
+  "include": ["src"]
 }
