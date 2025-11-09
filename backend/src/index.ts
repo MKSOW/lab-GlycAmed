@@ -1,5 +1,4 @@
-import express from "express";
-import cors from "cors";
+import express, { Request, Response, NextFunction } from "express";
 import dotenv from "dotenv";
 import cookieParser from "cookie-parser";
 
@@ -13,50 +12,56 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// Render/Cloudflare est derrière un proxy TLS
 app.set("trust proxy", 1);
 
-// DOIT correspondre exactement à ton front (pas de slash final)
-const allowedOrigin = process.env.CORS_ORIGIN || "https://glycamed.onrender.com";
+// Liste d’origines autorisées (prod + local)
+const corsOriginsEnv = process.env.CORS_ORIGINS || "https://glycamed.onrender.com";
+const ALLOWED_ORIGINS = corsOriginsEnv.split(",").map(s => s.trim());
 
-// 1) Middleware manuel pour garantir les en-têtes CORS sur TOUTES les requêtes
-app.use((req, res, next) => {
-  res.header("Vary", "Origin"); // bon pour le cache côté proxy
-  res.header("Access-Control-Allow-Origin", allowedOrigin);
-  res.header("Access-Control-Allow-Credentials", "true");
-  res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  if (req.method === "OPTIONS") {
-    return res.sendStatus(204); // préflight OK
+// ✅ Middleware CORS universel (préflight + réponses)
+//  - renvoie toujours les bons headers
+//  - répond 204 aux OPTIONS
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origin = req.headers.origin as string | undefined;
+
+  // On met Vary: Origin pour le cache proxy
+  res.header("Vary", "Origin");
+
+  if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+    res.header("Access-Control-Allow-Origin", origin ?? ALLOWED_ORIGINS[0]);
+    res.header("Access-Control-Allow-Credentials", "true");
+    res.header("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+
+    // Écho des headers demandés par le préflight (fiable sur tous navigateurs/proxy)
+    const acrh = req.header("Access-Control-Request-Headers");
+    res.header("Access-Control-Allow-Headers", acrh ?? "Content-Type, Authorization");
+
+    // Réponse immédiate au préflight
+    if (req.method === "OPTIONS") return res.sendStatus(204);
   }
-  next();
-});
 
-// 2) (optionnel mais OK) cors() en plus — ne casse rien
-app.use(cors({
-  origin: allowedOrigin,
-  credentials: true,
-  methods: ["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
-  allowedHeaders: ["Content-Type","Authorization"],
-  exposedHeaders: ["set-cookie"],
-  optionsSuccessStatus: 204,
-}));
+  return next();
+});
 
 app.use(cookieParser());
 app.use(express.json());
 
+// Routes API
 app.use("/api/auth", authRoutes);
 app.use("/api/conso", consoRoutes);
 app.use("/api/products", productsRoutes);
 
-app.get("/healthz", (_req, res) => res.json({ status: "ok" }));
-app.get("/", (_req, res) => res.json({ status: "ok" }));
+// Health / ping
+app.get("/healthz", (_req: Request, res: Response) => res.json({ status: "ok" }));
+app.get("/", (_req: Request, res: Response) => res.json({ status: "ok" }));
 
 const start = async () => {
   await connectDB();
   app.listen(PORT, () => console.log(`✅ Server running on port ${PORT}`));
 };
 
-start().catch((err) => {
+start().catch(err => {
   console.error("❌ Failed to start", err);
   process.exit(1);
 });
