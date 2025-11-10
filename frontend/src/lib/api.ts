@@ -92,7 +92,7 @@ const mockApi = {
 export const api = MOCK
   ? mockApi
   : {
-      /* Auth */
+      // --- Auth ---
       login: (email: string, password: string) =>
         request<{ token: string; user: any }>("/api/auth/login", {
           method: "POST",
@@ -107,10 +107,7 @@ export const api = MOCK
 
       me: () => request("/api/auth/me", { method: "GET" }),
 
-      /* Dashboard & Stats
-         - public si pas de token
-         - privé si connecté
-      */
+      // --- Dashboard & Stats ---
       getDashboardToday: () =>
         hasToken()
           ? request<Summary>("/api/conso/summary/today")
@@ -119,17 +116,19 @@ export const api = MOCK
       getWeeklyStats: () => request<Summary>("/api/conso/summary/week"),
       getMonthlyStats: () => request<Summary>("/api/conso/summary/month"),
 
-      /* Historique utilisateur (aligné avec ton routeur: /api/conso/ByUser) */
-      listUserConsumptions: () => request<any[]>("/api/conso/ByUser"),
+      // --- Historique utilisateur ---
+      listUserConsumptions: () => request<any[]>("/api/conso/user"),
 
-      /* Ajout conso (OpenFoodFacts côté back) */
+      // --- Ajout conso ---
       createConsumption: (payload: CreateConsumptionPayload) =>
         request("/api/conso", {
           method: "POST",
           body: JSON.stringify(payload),
         }),
 
-      /* Recherche produits (aligné: /api/product/search) */
+      // --- Recherche produits ---
       searchProducts: (q: string, barcode?: string) =>
-        request<ProductHit>(`/api/product/search?${new URLSearchParams({ q, barcode: barcode ?? "" }) as any}`),
+        request<ProductHit[]>(
+          `/api/products/search?${new URLSearchParams({ q, barcode: barcode ?? "" }).toString()}`
+        ),
     };
