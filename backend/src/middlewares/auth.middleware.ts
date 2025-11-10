@@ -13,7 +13,7 @@ export const authMiddleware = (req: AuthRequest, res: Response, next: NextFuncti
   // 1) essayer le cookie 'token' (posé par /login et /register)
   const cookieToken = (req as any).cookies?.token as string | undefined;
 
-  // 2) sinon essayer le header Authorization: Bearer xxx
+  // 2) sinon essayer le header Authorization: Bearer 
   const headerToken = req.headers.authorization?.startsWith("Bearer ")
     ? req.headers.authorization.split(" ")[1]
     : undefined;

@@ -6,6 +6,8 @@ import { connectDB } from "./config/db";
 import authRoutes from "./routes/auth.routes";
 import consoRoutes from "./routes/conso.routes";
 import productsRoutes from "./routes/products.routes";
+import { getDailyStatsPublic } from './controllers/conso.controller';
+
 
 dotenv.config();
 
@@ -51,10 +53,13 @@ app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/conso", consoRoutes);
 app.use("/api/products", productsRoutes);
+app.get('/api/public/summary/today', getDailyStatsPublic);
+
 
 // Health / ping
 app.get("/healthz", (_req: Request, res: Response) => res.json({ status: "ok" }));
 app.get("/", (_req: Request, res: Response) => res.json({ status: "ok" }));
+
 
 const start = async () => {
   await connectDB();

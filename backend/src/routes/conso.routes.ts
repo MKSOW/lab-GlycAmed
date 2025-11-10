@@ -14,7 +14,7 @@ const router = Router();
 router.post('/', authMiddleware, createConso);
 router.get('/', authMiddleware, getConso);
 router.get('/user', authMiddleware, getConsoByUser);
-router.get('/summary/today', authMiddleware, getDailyStats);
+router.get('/summary/today', getDailyStats);
 router.get('/summary/week', authMiddleware, getWeeklyStats);
 router.get('/summary/month', authMiddleware, getMonthlyStats);
 

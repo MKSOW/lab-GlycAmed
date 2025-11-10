@@ -2,7 +2,6 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import Protected from "./protected";
 import AppLayout from "./layout";
 
-// Pages
 import AuthPage from "../features/auth/AuthPage";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import AddPage from "../features/add/AddPage";
@@ -12,22 +11,16 @@ import ReportPage from "../features/report/ReportPage";
 import LeaderboardPage from "../features/leaderboard/LeaderboardPage";
 import FeedPage from "../features/feed/FeedPage";
 
-/**
- * ⚙️ Ici, on utilise `createBrowserRouter` de React Router.
- * On définit les routes principales de ton app :
- * - /auth → page d’inscription + connexion
- * - /login et /register → redirigent vers /auth avec le bon onglet
- * - / → layout protégé contenant toutes les pages internes
- */
 export const router = createBrowserRouter([
-  // Page Auth unique
-  { path: "/auth", element: <AuthPage /> },
+  // ✅ Dashboard public
+  { path: "/", element: <DashboardPage /> },
 
-  // Redirections automatiques vers l’onglet approprié
+  // Auth
+  { path: "/auth", element: <AuthPage /> },
   { path: "/login", element: <Navigate to="/auth?tab=login" replace /> },
   { path: "/register", element: <Navigate to="/auth?tab=register" replace /> },
 
-  // ✅ Parent protégé
+  // ✅ Routes protégées (ajout, historique, etc.)
   {
     path: "/",
     element: (
@@ -36,8 +29,6 @@ export const router = createBrowserRouter([
       </Protected>
     ),
     children: [
-      // 🏠 Page principale
-      { index: true, element: <DashboardPage /> },
       { path: "add", element: <AddPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "stats", element: <StatsPage /> },
@@ -47,6 +38,5 @@ export const router = createBrowserRouter([
     ],
   },
 
-  // 🚧 Si une route n’existe pas → redirection vers /
   { path: "*", element: <Navigate to="/" replace /> },
 ]);

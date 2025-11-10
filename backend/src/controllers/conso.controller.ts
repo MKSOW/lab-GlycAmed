@@ -190,4 +190,69 @@ export const getMonthlyStats = async (req: AuthRequest, res: Response) => {
     console.error('getMonthlyStats error:', (err as any)?.message);
     return res.status(500).json({ message: 'Erreur serveur' });
   }
+  
 };
+// --- PUBLIC: Dashboard du jour (toutes consommations, sans auth) ---
+export const getDailyStatsPublic = async (_req: Request, res: Response) => {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const consommations = await Conso.find({ createdAt: { $gte: today } })
+      .populate('user', 'firstName lastName email prenom nom')
+      .sort({ createdAt: -1 });
+
+    const totalSucre    = consommations.reduce((s: number, c: any) => s + (c.sucre    || 0), 0);
+    const totalCafeine  = consommations.reduce((s: number, c: any) => s + (c.cafeine  || 0), 0);
+    const totalCalories = consommations.reduce((s: number, c: any) => s + (c.calories || 0), 0);
+    const contributionsCount = consommations.length;
+
+    const countBy = (arr: any[], key: 'produit' | 'lieu') => {
+      const m = new Map<string, number>();
+      for (const it of arr) {
+        const v = (it[key] || '').toString().trim();
+        if (!v) continue;
+        m.set(v, (m.get(v) ?? 0) + 1);
+      }
+      let top: string | null = null;
+      let max = 0;
+      for (const [k, v] of m) if (v > max) { max = v; top = k; }
+      return top;
+    };
+
+    const topProduct = countBy(consommations, 'produit') ?? null;
+    const topPlace   = countBy(consommations, 'lieu')    ?? null;
+
+    const recent = consommations.slice(0, 10).map((c: any) => {
+      const u = c.user || {};
+      const first = u.firstName ?? u.prenom ?? '';
+      const last  = u.lastName  ?? u.nom    ?? '';
+      const fullName = (first || last) ? `${first} ${last}`.trim() : (u.email ?? "Quelqu'un");
+      return {
+        id: String(c._id),
+        text: `${fullName} a ajouté ${c.produit}${c.lieu ? ` • ${c.lieu}` : ''}`,
+        when: c.createdAt,
+        contributor: {
+          id: u?._id ?? null,
+          firstName: first || null,
+          lastName : last  || null,
+          fullName,
+        },
+      };
+    });
+
+    return res.json({
+      totalSucre,
+      totalCafeine,
+      totalCalories,
+      contributionsCount,
+      topProduct,
+      topPlace,
+      recent,
+    });
+  } catch (err) {
+    console.error('getDailyStatsPublic error:', (err as any)?.message);
+    return res.status(500).json({ message: 'Erreur serveur' });
+  }
+};
+
