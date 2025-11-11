@@ -64,6 +64,14 @@ export default function Navbar() {
                 <NavLink to="/feed" className={linkCls}>
                   Feed
                 </NavLink>
+
+                <button
+                className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
+                onClick={handleLogout}
+              >
+                Déconnexion
+              </button>
+
               </>
             )}
           </div>
