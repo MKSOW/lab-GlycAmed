@@ -11,17 +11,16 @@ export default function Navbar() {
 
   const linkCls = ({ isActive }: { isActive: boolean }) =>
     `px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-      isActive
-        ? "text-primary font-semibold"
-        : "text-gray-700 hover:text-gray-900"
+      isActive ? "text-primary font-semibold" : "text-gray-700 hover:text-gray-900"
     }`;
 
   function handleLogout() {
     logout();
+    setOpen(false);
     nav("/auth?tab=login");
   }
 
-  // Ferme le menu mobile à chaque navigation
+  // Fermer le menu mobile à chaque navigation
   React.useEffect(() => {
     setOpen(false);
   }, [location.pathname, location.search]);
@@ -40,9 +39,8 @@ export default function Navbar() {
             <NavLink to="/" end className={linkCls}>
               Dashboard
             </NavLink>
-            <NavLink to="/share" className={linkCls}>
-              Partager
-            </NavLink>
+
+            {/* Partager: uniquement dans le menu burger (mobile), donc pas ici */}
 
             {isAuthed && (
               <>
@@ -68,9 +66,9 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* RIGHT — actions desktop + burger mobile aligné à droite */}
+          {/* RIGHT — actions desktop + burger aligné à droite */}
           <div className="flex items-center gap-2">
-            {/* Connexion / Déconnexion (desktop uniquement) */}
+            {/* Connexion / Déconnexion (desktop seulement) */}
             {isAuthed ? (
               <button
                 className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
@@ -87,7 +85,7 @@ export default function Navbar() {
               </Link>
             )}
 
-            {/* Burger (mobile seulement) */}
+            {/* Burger (mobile) */}
             <button
               className="md:hidden inline-flex items-center justify-center p-2 rounded-md border hover:bg-gray-50"
               aria-label="Ouvrir le menu"
@@ -103,11 +101,13 @@ export default function Navbar() {
 
         {/* MENU MOBILE (dropdown) */}
         {open && (
-          <div className="md:hidden pb-3 border-t">
+          <div className="md:hidden border-t">
             <div className="flex flex-col py-2 items-start">
               <NavLink to="/" end className={linkCls}>
                 Dashboard
               </NavLink>
+
+              {/* Partager: visible uniquement dans le menu burger */}
               <NavLink to="/share" className={linkCls}>
                 Partager
               </NavLink>
@@ -132,10 +132,21 @@ export default function Navbar() {
                   <NavLink to="/feed" className={linkCls}>
                     Feed
                   </NavLink>
-                  
                 </>
               )}
             </div>
+
+            {/* Bouton Déconnexion en bas du menu burger (rouge) quand connecté */}
+            {isAuthed && (
+              <div className="px-3 pb-3">
+                <button
+                  className="w-full px-3 py-2 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
+                  onClick={handleLogout}
+                >
+                  Déconnexion
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
