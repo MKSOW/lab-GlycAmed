@@ -1,4 +1,3 @@
-// src/components/Navbar.tsx
 import React from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/useAuth";
@@ -22,7 +21,7 @@ export default function Navbar() {
     nav("/auth?tab=login");
   }
 
-  // Fermer le menu mobile à chaque changement d’URL
+  // Ferme le menu mobile à chaque navigation
   React.useEffect(() => {
     setOpen(false);
   }, [location.pathname, location.search]);
@@ -69,12 +68,12 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* RIGHT — actions desktop + burger mobile (aligné à droite) */}
+          {/* RIGHT — actions desktop + burger mobile aligné à droite */}
           <div className="flex items-center gap-2">
-            {/* Connexion / Déconnexion (desktop) */}
+            {/* Connexion / Déconnexion (desktop uniquement) */}
             {isAuthed ? (
               <button
-                className="btn hidden md:inline-flex"
+                className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
                 onClick={handleLogout}
               >
                 Déconnexion
@@ -82,13 +81,13 @@ export default function Navbar() {
             ) : (
               <Link
                 to="/auth?tab=login"
-                className="btn hidden md:inline-flex"
+                className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-primary border border-primary/20 hover:bg-primary/5 transition"
               >
                 Connexion
               </Link>
             )}
 
-            {/* Burger (mobile) */}
+            {/* Burger (mobile seulement) */}
             <button
               className="md:hidden inline-flex items-center justify-center p-2 rounded-md border hover:bg-gray-50"
               aria-label="Ouvrir le menu"
@@ -102,7 +101,7 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* MENU MOBILE */}
+        {/* MENU MOBILE (dropdown) */}
         {open && (
           <div className="md:hidden pb-3 border-t">
             <div className="flex flex-col py-2 items-start">
@@ -113,7 +112,7 @@ export default function Navbar() {
                 Partager
               </NavLink>
 
-              {isAuthed ? (
+              {isAuthed && (
                 <>
                   <NavLink to="/add" className={linkCls}>
                     Ajouter
@@ -133,15 +132,7 @@ export default function Navbar() {
                   <NavLink to="/feed" className={linkCls}>
                     Feed
                   </NavLink>
-
-                  <button className="btn mt-2" onClick={handleLogout}>
-                    Déconnexion
-                  </button>
                 </>
-              ) : (
-                <Link to="/auth?tab=login" className="btn mt-2">
-                  Connexion
-                </Link>
               )}
             </div>
           </div>
