@@ -1,3 +1,4 @@
+// src/components/Navbar.tsx
 import React from "react";
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../features/auth/useAuth";
@@ -40,35 +41,33 @@ export default function Navbar() {
               Dashboard
             </NavLink>
 
-            {/* Partager: uniquement dans le menu burger (mobile), donc pas ici */}
+            {/* Partager n'apparaît que dans le menu burger (mobile) */}
 
             {isAuthed && (
               <>
-                <NavLink to="/add" className={linkCls}>
-                  Ajouter
-                </NavLink>
-                <NavLink to="/history" className={linkCls}>
-                  Historique
-                </NavLink>
-                <NavLink to="/stats" className={linkCls}>
-                  Statistiques
-                </NavLink>
-                <NavLink to="/report" className={linkCls}>
-                  Rapport
-                </NavLink>
-                <NavLink to="/leaderboard" className={linkCls}>
-                  Classement
-                </NavLink>
-                <NavLink to="/feed" className={linkCls}>
-                  Feed
-                </NavLink>
+                <NavLink to="/add" className={linkCls}>Ajouter</NavLink>
+                <NavLink to="/history" className={linkCls}>Historique</NavLink>
+                <NavLink to="/stats" className={linkCls}>Statistiques</NavLink>
+                <NavLink to="/report" className={linkCls}>Rapport</NavLink>
+                <NavLink to="/leaderboard" className={linkCls}>Classement</NavLink>
+                <NavLink to="/feed" className={linkCls}>Feed</NavLink>
               </>
             )}
           </div>
 
-          {/* RIGHT — actions desktop + burger aligné à droite */}
+          {/* RIGHT — actions + burger */}
           <div className="flex items-center gap-2">
-            {/* Connexion / Déconnexion (desktop seulement) */}
+            {/* Connexion (MOBILE UNIQUEMENT) — placé juste avant le burger */}
+            {!isAuthed && (
+              <Link
+                to="/auth?tab=login"
+                className="md:hidden inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-primary border border-primary/20 hover:bg-primary/5 transition"
+              >
+                Connexion
+              </Link>
+            )}
+
+            {/* Connexion / Déconnexion (DESKTOP uniquement) */}
             {isAuthed ? (
               <button
                 className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
@@ -103,40 +102,23 @@ export default function Navbar() {
         {open && (
           <div className="md:hidden border-t">
             <div className="flex flex-col py-2 items-start">
-              <NavLink to="/" end className={linkCls}>
-                Dashboard
-              </NavLink>
-
-              {/* Partager: visible uniquement dans le menu burger */}
-              <NavLink to="/share" className={linkCls}>
-                Partager
-              </NavLink>
+              <NavLink to="/" end className={linkCls}>Dashboard</NavLink>
+              {/* Partager uniquement dans le burger */}
+              <NavLink to="/share" className={linkCls}>Partager</NavLink>
 
               {isAuthed && (
                 <>
-                  <NavLink to="/add" className={linkCls}>
-                    Ajouter
-                  </NavLink>
-                  <NavLink to="/history" className={linkCls}>
-                    Historique
-                  </NavLink>
-                  <NavLink to="/stats" className={linkCls}>
-                    Statistiques
-                  </NavLink>
-                  <NavLink to="/report" className={linkCls}>
-                    Rapport
-                  </NavLink>
-                  <NavLink to="/leaderboard" className={linkCls}>
-                    Classement
-                  </NavLink>
-                  <NavLink to="/feed" className={linkCls}>
-                    Feed
-                  </NavLink>
+                  <NavLink to="/add" className={linkCls}>Ajouter</NavLink>
+                  <NavLink to="/history" className={linkCls}>Historique</NavLink>
+                  <NavLink to="/stats" className={linkCls}>Statistiques</NavLink>
+                  <NavLink to="/report" className={linkCls}>Rapport</NavLink>
+                  <NavLink to="/leaderboard" className={linkCls}>Classement</NavLink>
+                  <NavLink to="/feed" className={linkCls}>Feed</NavLink>
                 </>
               )}
             </div>
 
-            {/* Bouton Déconnexion en bas du menu burger (rouge) quand connecté */}
+            {/* Déconnexion en bas du burger (rouge) */}
             {isAuthed && (
               <div className="px-3 pb-3">
                 <button
