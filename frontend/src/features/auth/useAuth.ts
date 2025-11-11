@@ -4,18 +4,12 @@ import { api } from "../../lib/api";
 
 const MOCK = import.meta.env.VITE_MOCK === "1";
 
-type User = {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-};
+type User = { id: string; firstName: string; lastName: string; email: string };
 
 type AuthState = {
   user: User | null;
   token: string | null;
   loading: boolean;
-
   login: (email: string, password: string) => Promise<void>;
   register: (d: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
   logout: () => void;
@@ -57,12 +51,12 @@ export const useAuth = create<AuthState>((set) => ({
 
   hydrate: async () => {
     try {
-      const user = await api.me();
+      const user = await api.me();         // peut faire 401
       set({ user });
     } catch {
       if (!MOCK) {
         clearToken();
-        set({ user: null, token: null });
+        set({ user: null, token: null });  // surtout ne pas rethrow
       }
     }
   },

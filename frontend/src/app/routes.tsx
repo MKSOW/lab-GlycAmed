@@ -1,5 +1,5 @@
 import React from "react";
-import { createBrowserRouter, Outlet, Navigate } from "react-router-dom";
+import { createBrowserRouter, Outlet } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import DashboardPage from "../features/dashboard/DashboardPage";
 import AddPage from "../features/add/AddPage";
@@ -11,65 +11,69 @@ import FeedPage from "../features/feed/FeedPage";
 import AuthPage from "../features/auth/AuthPage";
 import { useAuth } from "../features/auth/useAuth";
 
-/* ---------- Layouts ---------- */
-
-// Layout principal (Navbar + contenu)
-// Cache la navbar sur /auth pour éviter les soucis.
-function RootLayout() {
-  const { user } = useAuth();
-  const pathname = window.location.pathname;
-  const hideNavbar = pathname.startsWith("/auth");
+function LayoutWithNavbar() {
   return (
-    <div className="min-h-screen flex flex-col">
-      {!hideNavbar && <Navbar />}
-      <main className="flex-1 max-w-6xl mx-auto px-4 py-6">
+    <>
+      <Navbar />
+      <main className="max-w-6xl mx-auto p-4">
         <Outlet />
       </main>
-      <footer className="border-t py-6 text-center text-sm text-muted">
-        © 2025 GlycAmed — v0.1
-      </footer>
-    </div>
+    </>
   );
 }
 
-// Garde privée (redirige vers /auth si non connecté)
-function PrivateOnly() {
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/auth?tab=login" replace />;
+function LayoutWithoutNavbar() {
+  return (
+    <main className="max-w-6xl mx-auto p-4">
+      <Outlet />
+    </main>
+  );
+}
+
+function Protected() {
+  const { token } = useAuth();
+  if (!token) {
+    // on laisse le composant enfant gérer les redirections si besoin
+    return <div className="text-sm text-muted">Connexion requise.</div>;
+  }
   return <Outlet />;
 }
 
-/* ---------- Router ---------- */
+const errorElement = (
+  <div className="max-w-3xl mx-auto p-6">
+    <h1 className="text-2xl font-semibold mb-2">Oups…</h1>
+    <p>Une erreur est survenue lors du rendu de la page.</p>
+  </div>
+);
 
 export const router = createBrowserRouter([
+  // Public (pas de navbar sur /auth)
   {
-    element: <RootLayout />,
-    errorElement: (
-      <div className="max-w-2xl mx-auto p-6">
-        <h1 className="text-xl font-semibold mb-2">Oups…</h1>
-        <p className="text-muted">Une erreur est survenue lors du rendu de la page.</p>
-      </div>
-    ),
+    element: <LayoutWithoutNavbar />,
+    errorElement,
+    children: [{ path: "/auth", element: <AuthPage /> }],
+  },
+
+  // Public + Navbar — Dashboard accessible sans auth
+  {
+    element: <LayoutWithNavbar />,
+    errorElement,
+    children: [{ path: "/", element: <DashboardPage /> }],
+  },
+
+  // Privé + Navbar
+  {
+    element: <LayoutWithNavbar />,
+    errorElement,
     children: [
-      // PUBLIC
-      { index: true, element: <DashboardPage /> },       // / (public)
-      { path: "/auth", element: <AuthPage /> },          // /auth (public)
-
-      // PRIVÉ
-      {
-        element: <PrivateOnly />,
-        children: [
-          { path: "/add", element: <AddPage /> },
-          { path: "/history", element: <HistoryPage /> },
-          { path: "/stats", element: <StatsPage /> },
-          { path: "/report", element: <ReportPage /> },
-          { path: "/leaderboard", element: <LeaderboardPage /> },
-          { path: "/feed", element: <FeedPage /> },
-        ],
-      },
-
-      // Fallback
-      { path: "*", element: <Navigate to="/" replace /> },
+      { element: <Protected />, children: [
+        { path: "/add", element: <AddPage /> },
+        { path: "/history", element: <HistoryPage /> },
+        { path: "/stats", element: <StatsPage /> },
+        { path: "/report", element: <ReportPage /> },
+        { path: "/leaderboard", element: <LeaderboardPage /> },
+        { path: "/feed", element: <FeedPage /> },
+      ]},
     ],
   },
 ]);
