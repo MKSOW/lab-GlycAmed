@@ -20,6 +20,7 @@ export default function Navbar() {
     nav("/auth?tab=login");
   }
 
+  // Fermer le menu mobile à chaque navigation
   React.useEffect(() => {
     setOpen(false);
   }, [location.pathname, location.search]);
@@ -29,21 +30,45 @@ export default function Navbar() {
       <div className="max-w-6xl mx-auto px-4">
         <div className="h-14 flex items-center justify-between gap-2">
           {/* LEFT — Logo */}
-          <Link to="/" className="text-lg font-semibold">GlycAmed</Link>
+          <Link to="/" className="text-lg font-semibold">
+            GlycAmed
+          </Link>
 
-          {/* CENTER (mobile seulement) — bouton Connexion entre logo et burger */}
-          {!isAuthed && (
-            <Link
-              to="/auth?tab=login"
-              className="md:hidden inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-primary border border-primary/20 hover:bg-primary/5 transition"
-            >
-              Connexion
-            </Link>
-          )}
+          {/* CENTER — Liens (desktop) */}
+          <div className="hidden md:flex items-center gap-2">
+            <NavLink to="/" end className={linkCls}>
+              Dashboard
+            </NavLink>
 
-          {/* RIGHT — actions desktop + burger */}
+            {/* Partager: uniquement dans le menu burger (mobile), donc pas ici */}
+
+            {isAuthed && (
+              <>
+                <NavLink to="/add" className={linkCls}>
+                  Ajouter
+                </NavLink>
+                <NavLink to="/history" className={linkCls}>
+                  Historique
+                </NavLink>
+                <NavLink to="/stats" className={linkCls}>
+                  Statistiques
+                </NavLink>
+                <NavLink to="/report" className={linkCls}>
+                  Rapport
+                </NavLink>
+                <NavLink to="/leaderboard" className={linkCls}>
+                  Classement
+                </NavLink>
+                <NavLink to="/feed" className={linkCls}>
+                  Feed
+                </NavLink>
+              </>
+            )}
+          </div>
+
+          {/* RIGHT — actions desktop + burger aligné à droite */}
           <div className="flex items-center gap-2">
-            {/* Connexion / Déconnexion (desktop) */}
+            {/* Connexion / Déconnexion (desktop seulement) */}
             {isAuthed ? (
               <button
                 className="hidden md:inline-flex px-3 py-1.5 rounded-md text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition"
@@ -65,7 +90,7 @@ export default function Navbar() {
               className="md:hidden inline-flex items-center justify-center p-2 rounded-md border hover:bg-gray-50"
               aria-label="Ouvrir le menu"
               aria-expanded={open}
-              onClick={() => setOpen(o => !o)}
+              onClick={() => setOpen((o) => !o)}
             >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
                 <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" strokeWidth="2" />
@@ -74,27 +99,44 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* MENU MOBILE */}
+        {/* MENU MOBILE (dropdown) */}
         {open && (
           <div className="md:hidden border-t">
             <div className="flex flex-col py-2 items-start">
-              <NavLink to="/" end className={linkCls}>Dashboard</NavLink>
-              {/* Partager uniquement mobile */}
-              <NavLink to="/share" className={linkCls}>Partager</NavLink>
+              <NavLink to="/" end className={linkCls}>
+                Dashboard
+              </NavLink>
+
+              {/* Partager: visible uniquement dans le menu burger */}
+              <NavLink to="/share" className={linkCls}>
+                Partager
+              </NavLink>
 
               {isAuthed && (
                 <>
-                  <NavLink to="/add" className={linkCls}>Ajouter</NavLink>
-                  <NavLink to="/history" className={linkCls}>Historique</NavLink>
-                  <NavLink to="/stats" className={linkCls}>Statistiques</NavLink>
-                  <NavLink to="/report" className={linkCls}>Rapport</NavLink>
-                  <NavLink to="/leaderboard" className={linkCls}>Classement</NavLink>
-                  <NavLink to="/feed" className={linkCls}>Feed</NavLink>
+                  <NavLink to="/add" className={linkCls}>
+                    Ajouter
+                  </NavLink>
+                  <NavLink to="/history" className={linkCls}>
+                    Historique
+                  </NavLink>
+                  <NavLink to="/stats" className={linkCls}>
+                    Statistiques
+                  </NavLink>
+                  <NavLink to="/report" className={linkCls}>
+                    Rapport
+                  </NavLink>
+                  <NavLink to="/leaderboard" className={linkCls}>
+                    Classement
+                  </NavLink>
+                  <NavLink to="/feed" className={linkCls}>
+                    Feed
+                  </NavLink>
                 </>
               )}
             </div>
 
-            {/* Déconnexion en bas du menu burger (rouge) */}
+            {/* Bouton Déconnexion en bas du menu burger (rouge) quand connecté */}
             {isAuthed && (
               <div className="px-3 pb-3">
                 <button
