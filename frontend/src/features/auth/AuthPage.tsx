@@ -1,5 +1,6 @@
+// src/features/auth/AuthPage.tsx
 import React from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "./useAuth";
 
 type TabKey = "login" | "register";
@@ -15,10 +16,23 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex items-start sm:items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-gray-50 flex items-start sm:items-center justify-center px-4 py-10 relative">
+      {/* 🔙 Bouton retour Dashboard */}
+      <Link
+        to="/"
+        className="absolute top-4 left-4 text-sm text-gray-600 hover:text-gray-900 flex items-center gap-1"
+      >
+        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        Retour au Dashboard
+      </Link>
+
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">GlycAmed</h1>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-gray-900">
+            GlycAmed
+          </h1>
         </div>
 
         <div className="bg-white rounded-2xl shadow-card overflow-hidden">
@@ -26,14 +40,18 @@ export default function AuthPage() {
             <button
               onClick={() => onTab("login")}
               className={`flex-1 h-10 rounded-xl text-sm font-medium transition
-                ${tab === "login" ? "bg-white shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-900"}`}
+                ${tab === "login"
+                  ? "bg-white shadow-sm text-gray-900"
+                  : "text-gray-600 hover:text-gray-900"}`}
             >
               Connexion
             </button>
             <button
               onClick={() => onTab("register")}
               className={`flex-1 h-10 rounded-xl text-sm font-medium transition
-                ${tab === "register" ? "bg-white shadow-sm text-gray-900" : "text-gray-600 hover:text-gray-900"}`}
+                ${tab === "register"
+                  ? "bg-white shadow-sm text-gray-900"
+                  : "text-gray-600 hover:text-gray-900"}`}
             >
               Inscription
             </button>
@@ -74,16 +92,33 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-xl font-semibold">Se connecter</h2>
-      {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
+      {err && (
+        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">
+          {err}
+        </div>
+      )}
 
       <div>
         <label className="label">Email</label>
-        <input className="input" type="email" placeholder="exemple@email.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input
+          className="input"
+          type="email"
+          placeholder="exemple@email.com"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          required
+        />
       </div>
 
       <div>
         <label className="label">Mot de passe</label>
-        <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <input
+          className="input"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          required
+        />
       </div>
 
       <button className="btn btn-primary w-full" disabled={loading}>
@@ -92,7 +127,11 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
 
       <p className="text-center text-sm text-muted">
         Pas encore de compte ?{" "}
-        <button type="button" onClick={switchToRegister} className="text-primary underline underline-offset-2">
+        <button
+          type="button"
+          onClick={switchToRegister}
+          className="text-primary underline underline-offset-2"
+        >
           Créez-en un.
         </button>
       </p>
@@ -103,7 +142,12 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
 /* --------- REGISTER FORM --------- */
 function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
   const { register, loading } = useAuth();
-  const [form, setForm] = React.useState({ firstName: "", lastName: "", email: "", password: "" });
+  const [form, setForm] = React.useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    password: "",
+  });
   const [err, setErr] = React.useState<string | null>(null);
   const [ok, setOk] = React.useState(false);
 
@@ -113,8 +157,8 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
     setOk(false);
     try {
       await register(form);
-      setOk(true); // ✅ Affiche message de succès
-      switchToLogin(); // ✅ Retour automatique à la connexion
+      setOk(true);
+      switchToLogin();
     } catch {
       setErr("Erreur d’inscription");
     }
@@ -124,27 +168,58 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
     <form onSubmit={onSubmit} className="space-y-4">
       <h2 className="text-xl font-semibold">Créer un compte</h2>
 
-      {ok && <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm">
-        ✅ Compte créé avec succès ! Connectez-vous pour continuer.
-      </div>}
+      {ok && (
+        <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 text-sm">
+          ✅ Compte créé avec succès ! Connectez-vous pour continuer.
+        </div>
+      )}
 
-      {err && <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">{err}</div>}
+      {err && (
+        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">
+          {err}
+        </div>
+      )}
 
       <div>
         <label className="label">Prénom</label>
-        <input className="input" value={form.firstName} onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))} required />
+        <input
+          className="input"
+          value={form.firstName}
+          onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
+          required
+        />
       </div>
+
       <div>
         <label className="label">Nom</label>
-        <input className="input" value={form.lastName} onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))} required />
+        <input
+          className="input"
+          value={form.lastName}
+          onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
+          required
+        />
       </div>
+
       <div>
         <label className="label">Email</label>
-        <input className="input" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required />
+        <input
+          className="input"
+          type="email"
+          value={form.email}
+          onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+          required
+        />
       </div>
+
       <div>
         <label className="label">Mot de passe</label>
-        <input className="input" type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required />
+        <input
+          className="input"
+          type="password"
+          value={form.password}
+          onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+          required
+        />
       </div>
 
       <button className="btn btn-primary w-full" disabled={loading}>
@@ -153,7 +228,11 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
 
       <p className="text-center text-sm text-muted">
         Déjà inscrit ?{" "}
-        <button type="button" onClick={switchToLogin} className="text-primary underline underline-offset-2">
+        <button
+          type="button"
+          onClick={switchToLogin}
+          className="text-primary underline underline-offset-2"
+        >
           Se connecter
         </button>
       </p>
