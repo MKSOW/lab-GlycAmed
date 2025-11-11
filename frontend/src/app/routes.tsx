@@ -10,6 +10,8 @@ import LeaderboardPage from "../features/leaderboard/LeaderboardPage";
 import FeedPage from "../features/feed/FeedPage";
 import AuthPage from "../features/auth/AuthPage";
 import { useAuth } from "../features/auth/useAuth";
+import SharePage from "../features/share/SharePage";
+
 
 function LayoutWithNavbar() {
   return (
@@ -58,7 +60,10 @@ export const router = createBrowserRouter([
   {
     element: <LayoutWithNavbar />,
     errorElement,
-    children: [{ path: "/", element: <DashboardPage /> }],
+    children: [
+      { path: "/", element: <DashboardPage /> },
+      { path: "/share", element: <SharePage /> }, 
+    ],
   },
 
   // Privé + Navbar
