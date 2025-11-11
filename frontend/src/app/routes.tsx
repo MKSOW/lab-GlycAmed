@@ -9,7 +9,6 @@ import ReportPage from "../features/report/ReportPage";
 import LeaderboardPage from "../features/leaderboard/LeaderboardPage";
 import FeedPage from "../features/feed/FeedPage";
 import AuthPage from "../features/auth/AuthPage";
-import SharePage from "../features/share/SharePage";
 import { useAuth } from "../features/auth/useAuth";
 
 /* ---------- Layouts ---------- */
@@ -54,7 +53,6 @@ export const router = createBrowserRouter([
     children: [
       // PUBLIC
       { index: true, element: <DashboardPage /> },       // / (public)
-      { path: "/share", element: <SharePage /> },        // /share (public)
       { path: "/auth", element: <AuthPage /> },          // /auth (public)
 
       // PRIVÉ
