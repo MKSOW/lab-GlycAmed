@@ -78,6 +78,35 @@ export type Summary = {
   // champs facultatifs côté back : topProduct/topPlace/recent/alerts…
 };
 
+export type RecentContribution = {
+  id: string;
+  text: string;
+  when: string;
+  product?: string | null;
+  place?: string | null;
+  barcode?: string | null;
+  contributor?: {
+    id: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    fullName?: string | null;
+  };
+};
+
+export type DashboardToday = Summary & {
+  contributionsCount?: number;
+  topProduct?: string | null;
+  topPlace?: string | null;
+  alerts?: {
+    sugarExceeded: boolean;
+    caffeineExceeded: boolean;
+    bothExceeded: boolean;
+    goals?: { sugar_g: number; caffeine_mg: number };
+  };
+  recent?: RecentContribution[];
+};
+
 export type CreateConsumptionPayload = {
   barcode: string;
   lieu?: string;
@@ -110,7 +139,14 @@ const mockApi = {
 
   // Dashboard & Stats
   getDashboardToday: async () =>
-    delay<Summary>({ totalSucre: 35, totalCafeine: 90, totalCalories: 300, totalContributions: 4 }),
+    delay<DashboardToday>({
+      totalSucre: 35,
+      totalCafeine: 90,
+      totalCalories: 300,
+      totalContributions: 4,
+      contributionsCount: 4,
+      recent: [],
+    }),
   getWeeklyStats: async () =>
     delay<Summary>({ totalSucre: 120, totalCafeine: 420, totalCalories: 1800, totalContributions: 18 }),
   getMonthlyStats: async () =>
@@ -146,8 +182,8 @@ export const api = MOCK
       // --- Dashboard & Stats ---
       getDashboardToday: () =>
         hasToken()
-          ? request<Summary>("/api/conso/summary/today")
-          : request<Summary>("/api/public/summary/today"),
+          ? request<DashboardToday>("/api/conso/summary/today")
+          : request<DashboardToday>("/api/public/summary/today"),
 
       getWeeklyStats: () => request<Summary>("/api/conso/summary/week"),
       getMonthlyStats: () => request<Summary>("/api/conso/summary/month"),

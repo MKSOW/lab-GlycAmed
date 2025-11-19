@@ -39,7 +39,7 @@ export const createConso = async (req: AuthRequest, res: Response) => {
     const cafeine  = Number(p.nutriments?.caffeine_serving ?? 0);
     const calories = Number(p.nutriments?.['energy-kcal_serving'] ?? 0);
 
-    const conso = await Conso.create({ produit, sucre, cafeine, calories, lieu, notes, user: userId });
+    const conso = await Conso.create({ produit, sucre, cafeine, calories, lieu, notes, user: userId, barcode });
     return res.status(201).json(conso);
   } catch (err) {
     console.error('createConso error:', (err as any)?.message);
@@ -110,10 +110,15 @@ export const getDailyStats = async (_req: AuthRequest, res: Response) => {
       const email = (u.email     || '').toString();
       const local = email.includes('@') ? email.split('@')[0] : email;
       const fullName = (first || last) ? `${first} ${last}`.trim() : (local || "Quelqu'un");
+      const produit = (c.produit || '').toString();
+      const lieu = (c.lieu || '').toString();
       return {
         id: String(c._id),
-        text: `${fullName} a ajouté ${c.produit}${c.lieu ? ` • ${c.lieu}` : ''}`,
+        text: `${fullName} a ajouté ${produit}${lieu ? ` • ${lieu}` : ''}`,
         when: c.createdAt,
+        product: produit || null,
+        place: lieu || null,
+        barcode: c.barcode || null,
         contributor: {
           id: u?._id ?? null,
           firstName: first || null,
@@ -131,6 +136,7 @@ export const getDailyStats = async (_req: AuthRequest, res: Response) => {
       totalCafeine,
       totalCalories,
       contributionsCount,
+      totalContributions: contributionsCount,
       topProduct,
       topPlace,
       alerts,
@@ -227,11 +233,17 @@ export const getDailyStatsPublic = async (_req: Request, res: Response) => {
       const u = c.user || {};
       const first = u.firstName ?? u.prenom ?? '';
       const last  = u.lastName  ?? u.nom    ?? '';
-      const fullName = (first || last) ? `${first} ${last}`.trim() : (u.email ?? "Quelqu'un");
+      const email = (u.email ?? '').toString();
+      const fullName = (first || last) ? `${first} ${last}`.trim() : (email || "Quelqu'un");
+      const produit = (c.produit || '').toString();
+      const lieu = (c.lieu || '').toString();
       return {
         id: String(c._id),
-        text: `${fullName} a ajouté ${c.produit}${c.lieu ? ` • ${c.lieu}` : ''}`,
+        text: `${fullName} a ajouté ${produit}${lieu ? ` • ${lieu}` : ''}`,
         when: c.createdAt,
+        product: produit || null,
+        place: lieu || null,
+        barcode: c.barcode || null,
         contributor: {
           id: u?._id ?? null,
           firstName: first || null,
@@ -246,6 +258,7 @@ export const getDailyStatsPublic = async (_req: Request, res: Response) => {
       totalCafeine,
       totalCalories,
       contributionsCount,
+      totalContributions: contributionsCount,
       topProduct,
       topPlace,
       recent,
@@ -255,4 +268,3 @@ export const getDailyStatsPublic = async (_req: Request, res: Response) => {
     return res.status(500).json({ message: 'Erreur serveur' });
   }
 };
-
