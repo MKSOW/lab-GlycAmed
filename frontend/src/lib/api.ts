@@ -10,6 +10,43 @@ function joinUrl(base: string, path: string) {
 function hasToken() {
   return Boolean(localStorage.getItem("glycamed_token"));
 }
+function formatErrorMessage(status: number, rawBody: string | null) {
+  const fallback = `HTTP ${status}`;
+  if (!rawBody) return fallback;
+  const text = rawBody.trim();
+  if (!text) return fallback;
+
+  try {
+    const data = JSON.parse(text);
+
+    if (typeof data === "string") {
+      return data;
+    }
+
+    if (data && typeof data === "object") {
+      if (typeof (data as any).message === "string") {
+        return (data as any).message;
+      }
+
+      const errors = (data as any).errors;
+      if (Array.isArray(errors)) {
+        return errors.filter((msg) => typeof msg === "string").join("\n") || fallback;
+      }
+      if (errors && typeof errors === "object") {
+        return (
+          Object.values(errors)
+            .filter((msg) => typeof msg === "string")
+            .join("\n") || fallback
+        );
+      }
+    }
+  } catch {
+    // le corps n'est pas un JSON : renvoyer le texte brut
+  }
+
+  return text;
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = localStorage.getItem("glycamed_token");
   const headers: HeadersInit = {
@@ -28,7 +65,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
-    throw new Error(text || `HTTP ${res.status}`);
+    throw new Error(formatErrorMessage(res.status, text));
   }
   return res.json() as Promise<T>;
 }

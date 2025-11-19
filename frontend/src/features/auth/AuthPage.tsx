@@ -84,8 +84,10 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
     try {
       await login(email, password);
       nav("/"); // redirige au dashboard après connexion réussie
-    } catch {
-      setErr("Identifiants invalides");
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message ? error.message : "Identifiants invalides";
+      setErr(message);
     }
   };
 
@@ -159,8 +161,10 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
       await register(form);
       setOk(true);
       switchToLogin();
-    } catch {
-      setErr("Erreur d’inscription");
+    } catch (error) {
+      const message =
+        error instanceof Error && error.message ? error.message : "Erreur d’inscription";
+      setErr(message);
     }
   };
 
