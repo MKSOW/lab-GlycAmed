@@ -58,13 +58,12 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const url = joinUrl(BASE_URL, path);
   const res = await fetch(url, { ...options, headers });
 
-  if (res.status === 401) {
-    // token invalide/expiré → purge
-    localStorage.removeItem("glycamed_token");
-    throw new Error("Unauthorized");
-  }
   if (!res.ok) {
     const text = await res.text().catch(() => "");
+    if (res.status === 401) {
+      // token invalide/expiré → purge
+      localStorage.removeItem("glycamed_token");
+    }
     throw new Error(formatErrorMessage(res.status, text));
   }
   return res.json() as Promise<T>;
