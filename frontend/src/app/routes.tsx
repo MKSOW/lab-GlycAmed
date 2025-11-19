@@ -11,6 +11,7 @@ import FeedPage from "../features/feed/FeedPage";
 import AuthPage from "../features/auth/AuthPage";
 import { useAuth } from "../features/auth/useAuth";
 import SharePage from "../features/share/SharePage";
+import ProfilePage from "../features/profile/ProfilePage";
 
 
 function LayoutWithNavbar() {
@@ -78,6 +79,7 @@ export const router = createBrowserRouter([
         { path: "/report", element: <ReportPage /> },
         { path: "/leaderboard", element: <LeaderboardPage /> },
         { path: "/feed", element: <FeedPage /> },
+        { path: "/profile", element: <ProfilePage /> },
       ]},
     ],
   },

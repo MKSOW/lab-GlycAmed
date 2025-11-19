@@ -78,6 +78,15 @@ export type Summary = {
   // champs facultatifs côté back : topProduct/topPlace/recent/alerts…
 };
 
+export type AuthUser = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  nom?: string;
+  prenom?: string;
+};
+
 export type RecentContribution = {
   id: string;
   text: string;
@@ -133,9 +142,19 @@ const mockUser = { id: "u_demo", firstName: "Amed", lastName: "Demo", email: "am
 
 const mockApi = {
   // Auth
-  login: async (_e: string, _p: string) => delay({ token: "dev", user: mockUser }),
+  login: async (_e: string, _p: string) =>
+    delay({
+      token: "dev",
+      user: { ...mockUser, nom: mockUser.lastName, prenom: mockUser.firstName },
+    }),
   register: async (_d: any) => delay({ ok: true }),
   me: async () => delay(mockUser),
+  updateProfile: async (payload: Partial<{ firstName: string; lastName: string; email: string; password: string }>) => {
+    if (payload.firstName) mockUser.firstName = payload.firstName;
+    if (payload.lastName) mockUser.lastName = payload.lastName;
+    if (payload.email) mockUser.email = payload.email;
+    return delay(mockUser);
+  },
 
   // Dashboard & Stats
   getDashboardToday: async () =>
@@ -166,7 +185,7 @@ export const api = MOCK
   : {
       // --- Auth ---
       login: (email: string, password: string) =>
-        request<{ token: string; user: any }>("/api/auth/login", {
+        request<{ token: string; user: AuthUser }>("/api/auth/login", {
           method: "POST",
           body: JSON.stringify({ email, password }),
         }),
@@ -177,7 +196,12 @@ export const api = MOCK
           body: JSON.stringify(data),
         }),
 
-      me: () => request("/api/auth/me", { method: "GET" }),
+      me: () => request<AuthUser>("/api/auth/me", { method: "GET" }),
+      updateProfile: (data: Partial<{ firstName: string; lastName: string; email: string; password: string }>) =>
+        request<AuthUser>("/api/auth/me", {
+          method: "PUT",
+          body: JSON.stringify(data),
+        }),
 
       // --- Dashboard & Stats ---
       getDashboardToday: () =>

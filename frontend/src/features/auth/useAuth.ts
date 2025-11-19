@@ -1,19 +1,18 @@
 import { create } from "zustand";
 import { setToken, clearToken, getToken } from "../../lib/storage";
-import { api } from "../../lib/api";
+import { api, type AuthUser } from "../../lib/api";
 
 const MOCK = import.meta.env.VITE_MOCK === "1";
 
-type User = { id: string; firstName: string; lastName: string; email: string };
-
 type AuthState = {
-  user: User | null;
+  user: AuthUser | null;
   token: string | null;
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (d: { firstName: string; lastName: string; email: string; password: string }) => Promise<void>;
   logout: () => void;
   hydrate: () => Promise<void>;
+  updateProfile: (payload: Partial<{ firstName: string; lastName: string; email: string; password: string }>) => Promise<AuthUser>;
 };
 
 export const useAuth = create<AuthState>((set) => ({
@@ -58,6 +57,18 @@ export const useAuth = create<AuthState>((set) => ({
         clearToken();
         set({ user: null, token: null });  // surtout ne pas rethrow
       }
+    }
+  },
+
+  updateProfile: async (payload) => {
+    set({ loading: true });
+    try {
+      const user = await api.updateProfile(payload);
+      set({ user, loading: false });
+      return user;
+    } catch (e) {
+      set({ loading: false });
+      throw e;
     }
   },
 }));

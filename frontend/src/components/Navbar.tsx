@@ -51,6 +51,7 @@ export default function Navbar() {
                 <NavLink to="/report" className={linkCls}>Rapport</NavLink>
                 <NavLink to="/leaderboard" className={linkCls}>Classement</NavLink>
                 <NavLink to="/feed" className={linkCls}>Feed</NavLink>
+                <NavLink to="/profile" className={linkCls}>Profil</NavLink>
               </>
             )}
           </div>
@@ -114,6 +115,7 @@ export default function Navbar() {
                   <NavLink to="/report" className={linkCls}>Rapport</NavLink>
                   <NavLink to="/leaderboard" className={linkCls}>Classement</NavLink>
                   <NavLink to="/feed" className={linkCls}>Feed</NavLink>
+                  <NavLink to="/profile" className={linkCls}>Profil</NavLink>
                 </>
               )}
             </div>
