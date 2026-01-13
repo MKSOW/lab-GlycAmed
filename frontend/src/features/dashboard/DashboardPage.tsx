@@ -73,7 +73,7 @@ export default function DashboardPage() {
       </div>
 
       {err && (
-        <div className="p-3 rounded-xl bg-yellow-50 text-yellow-800 text-sm">
+        <div data-testid="dashboard-error" className="p-3 rounded-xl bg-yellow-50 text-yellow-800 text-sm">
           {err}
           <br />
           <span className="text-xs">
@@ -95,17 +95,17 @@ export default function DashboardPage() {
 
       {/* Alertes */}
       {!!data?.alerts?.bothExceeded && (
-        <div className="p-3 rounded-xl bg-red-50 text-danger text-sm">
+        <div data-testid="health-status" className="p-3 rounded-xl bg-red-50 text-danger text-sm">
           🚨 Toutes les limites dépassées aujourd’hui
         </div>
       )}
       {!data?.alerts?.bothExceeded && data?.alerts?.sugarExceeded && (
-        <div className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">
+        <div data-testid="health-status" className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">
           ⚠️ Limite de sucre dépassée aujourd’hui
         </div>
       )}
       {!data?.alerts?.bothExceeded && !data?.alerts?.sugarExceeded && data?.alerts?.caffeineExceeded && (
-        <div className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">
+        <div data-testid="health-status" className="p-3 rounded-xl bg-yellow-50 text-warning text-sm">
           ⚠️ Limite de caféine dépassée aujourd’hui
         </div>
       )}

@@ -4,9 +4,10 @@ export default function Gauge({ value, max, label, unit }: Props){
   const radius = 48, stroke = 10, c = 2 * Math.PI * radius;
   const dash = (pct/100) * c;
   const color = pct < 60 ? "text-success" : pct <= 100 ? "text-warning" : "text-danger";
+  const id = `gauge-${label.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
 
   return (
-    <div className="card p-4 flex items-center gap-4">
+  <div data-testid={id} className="card p-4 flex items-center gap-4">
       <svg width="120" height="120" viewBox="0 0 120 120">
         <circle cx="60" cy="60" r={radius} stroke="#E5E7EB" strokeWidth={stroke} fill="none"/>
         <circle

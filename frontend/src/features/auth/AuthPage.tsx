@@ -58,11 +58,11 @@ export default function AuthPage() {
           </div>
 
           <div className="p-6">
-            {tab === "login" ? (
-              <LoginForm switchToRegister={() => onTab("register")} />
-            ) : (
-              <RegisterForm switchToLogin={() => onTab("login")} />
-            )}
+                {tab === "login" ? (
+                  <LoginForm switchToRegister={() => onTab("register")} />
+                ) : (
+                  <RegisterForm switchToLogin={() => onTab("login")} />
+                )}
           </div>
         </div>
       </div>
@@ -103,6 +103,7 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
       <div>
         <label className="label">Email</label>
         <input
+          data-testid="login-email"
           className="input"
           type="email"
           placeholder="exemple@email.com"
@@ -115,6 +116,7 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
       <div>
         <label className="label">Mot de passe</label>
         <input
+          data-testid="login-password"
           className="input"
           type="password"
           value={password}
@@ -123,7 +125,7 @@ function LoginForm({ switchToRegister }: { switchToRegister: () => void }) {
         />
       </div>
 
-      <button className="btn btn-primary w-full" disabled={loading}>
+      <button data-testid="login-button" className="btn btn-primary w-full" disabled={loading}>
         {loading ? "Connexion..." : "Se connecter"}
       </button>
 
@@ -187,6 +189,7 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
       <div>
         <label className="label">Prénom</label>
         <input
+          data-testid="register-firstname"
           className="input"
           value={form.firstName}
           onChange={(e) => setForm((f) => ({ ...f, firstName: e.target.value }))}
@@ -197,6 +200,7 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
       <div>
         <label className="label">Nom</label>
         <input
+          data-testid="register-lastname"
           className="input"
           value={form.lastName}
           onChange={(e) => setForm((f) => ({ ...f, lastName: e.target.value }))}
@@ -207,6 +211,7 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
       <div>
         <label className="label">Email</label>
         <input
+          data-testid="register-email"
           className="input"
           type="email"
           value={form.email}
@@ -218,6 +223,7 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
       <div>
         <label className="label">Mot de passe</label>
         <input
+          data-testid="register-password"
           className="input"
           type="password"
           value={form.password}
@@ -226,7 +232,7 @@ function RegisterForm({ switchToLogin }: { switchToLogin: () => void }) {
         />
       </div>
 
-      <button className="btn btn-primary w-full" disabled={loading}>
+      <button data-testid="register-button" className="btn btn-primary w-full" disabled={loading}>
         {loading ? "Création..." : "Créer mon compte"}
       </button>
 
