@@ -1,6 +1,9 @@
 // src/lib/api.ts
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL as string) || "";
+import { CONFIG } from "./config";
+import { getToken, clearToken } from "./storage";
+
+const BASE_URL = CONFIG.API_URL || "";
 const MOCK = import.meta.env.VITE_MOCK === "1";
 
 /* -------------------- Helpers -------------------- */
@@ -8,7 +11,7 @@ function joinUrl(base: string, path: string) {
   return `${base.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
 }
 function hasToken() {
-  return Boolean(localStorage.getItem("glycamed_token"));
+  return Boolean(getToken());
 }
 function formatErrorMessage(status: number, rawBody: string | null) {
   const fallback = `HTTP ${status}`;
@@ -48,7 +51,7 @@ function formatErrorMessage(status: number, rawBody: string | null) {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem("glycamed_token");
+  const token = getToken();
   const headers: HeadersInit = {
     "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -62,7 +65,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     const text = await res.text().catch(() => "");
     if (res.status === 401) {
       // token invalide/expiré → purge
-      localStorage.removeItem("glycamed_token");
+      clearToken();
     }
     throw new Error(formatErrorMessage(res.status, text));
   }

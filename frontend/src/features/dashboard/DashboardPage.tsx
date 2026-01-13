@@ -2,6 +2,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Gauge from "../../components/Gauge";
+import { CONFIG } from "../../lib/config";
 import StatCard from "../../components/StatCard";
 import { api } from "../../lib/api";
 import { useAuth } from "../auth/useAuth";
@@ -83,8 +84,8 @@ export default function DashboardPage() {
 
       {/* Jauges principales */}
       <div className="grid md:grid-cols-3 gap-4">
-        <Gauge label="Sucre" value={sugars} max={50} unit="g" />
-        <Gauge label="Caféine" value={caffeine} max={400} unit="mg" />
+        <Gauge label="Sucre" value={sugars} max={CONFIG.HEALTH_LIMITS.SUGAR_MAX} unit="g" />
+        <Gauge label="Caféine" value={caffeine} max={CONFIG.HEALTH_LIMITS.CAFFEINE_MAX} unit="mg" />
         <div className="card p-4">
           <div className="text-sm text-muted">Calories (indicatif)</div>
           <div className="text-3xl font-semibold">{calories} kcal</div>
