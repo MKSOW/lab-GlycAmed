@@ -20,24 +20,26 @@ function formatErrorMessage(status: number, rawBody: string | null) {
   if (!text) return fallback;
 
   try {
-    const data = JSON.parse(text);
+    const data: unknown = JSON.parse(text);
 
     if (typeof data === "string") {
       return data;
     }
 
     if (data && typeof data === "object") {
-      if (typeof (data as any).message === "string") {
-        return (data as any).message;
+      const obj = data as Record<string, unknown>;
+      const maybeMessage = obj.message;
+      if (typeof maybeMessage === "string") {
+        return maybeMessage;
       }
 
-      const errors = (data as any).errors;
+      const errors = obj.errors;
       if (Array.isArray(errors)) {
-        return errors.filter((msg) => typeof msg === "string").join("\n") || fallback;
+        return (errors as unknown[]).filter((msg) => typeof msg === "string").join("\n") || fallback;
       }
       if (errors && typeof errors === "object") {
         return (
-          Object.values(errors)
+          Object.values(errors as Record<string, unknown>)
             .filter((msg) => typeof msg === "string")
             .join("\n") || fallback
         );
@@ -145,12 +147,18 @@ const mockUser = { id: "u_demo", firstName: "Amed", lastName: "Demo", email: "am
 
 const mockApi = {
   // Auth
-  login: async (_e: string, _p: string) =>
-    delay({
-      token: "dev",
+  login: async (email: string, password: string) => {
+    void password;
+    return delay({
+      // utilise (factice) l'email pour générer un token dans la mock pour éviter l'erreur "unused param"
+      token: `dev-${email || "anon"}`,
       user: { ...mockUser, nom: mockUser.lastName, prenom: mockUser.firstName },
-    }),
-  register: async (_d: any) => delay({ ok: true }),
+    });
+  },
+  register: async (_d: Record<string, unknown>) => {
+    void _d;
+    return delay({ ok: true });
+  },
   me: async () => delay(mockUser),
   updateProfile: async (payload: Partial<{ firstName: string; lastName: string; email: string; password: string }>) => {
     if (payload.firstName) mockUser.firstName = payload.firstName;
@@ -175,11 +183,20 @@ const mockApi = {
     delay<Summary>({ totalSucre: 520, totalCafeine: 1800, totalCalories: 7200, totalContributions: 78 }),
 
   // Historique & Conso
-  listUserConsumptions: async () => delay<any[]>([]),
-  createConsumption: async (_payload: CreateConsumptionPayload) => delay({ ok: true }),
+  listUserConsumptions: async () => delay<unknown[]>([]),
+  createConsumption: async (payload: CreateConsumptionPayload) => {
+    // référence le payload dans la mock pour éviter l'avertissement de variable non utilisée
+    void payload;
+    return delay({ ok: true });
+  },
 
   // Recherche produits
-  searchProducts: async (_q: string, _barcode?: string) => delay<ProductHit[]>([]),
+  searchProducts: async (q: string, barcode?: string) => {
+    // utilise les params pour éviter les warnings
+    void q;
+    void barcode;
+    return delay<ProductHit[]>([]);
+  },
 };
 
 /* -------------------- API réelle -------------------- */
@@ -216,7 +233,7 @@ export const api = MOCK
       getMonthlyStats: () => request<Summary>("/api/conso/summary/month"),
 
       // --- Historique utilisateur ---
-      listUserConsumptions: () => request<any[]>("/api/conso/user"),
+  listUserConsumptions: () => request<unknown[]>("/api/conso/user"),
 
       // --- Ajout conso ---
       createConsumption: (payload: CreateConsumptionPayload) =>
