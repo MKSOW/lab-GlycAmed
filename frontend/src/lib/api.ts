@@ -125,7 +125,6 @@ export type CreateConsumptionPayload = {
   barcode: string;
   lieu?: string;
   notes?: string;
-  // facultatif côté front (ignoré par le back si non géré)
   qty?: number;
   unit?: "ml" | "g";
 };
