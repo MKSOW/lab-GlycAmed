@@ -174,6 +174,11 @@ const mockApi = {
       totalCalories: 300,
       totalContributions: 4,
       contributionsCount: 4,
+      alerts: {
+        sugarExceeded: false,
+        caffeineExceeded: false,
+        bothExceeded: false,
+      },
       recent: [],
     }),
   getWeeklyStats: async () =>
