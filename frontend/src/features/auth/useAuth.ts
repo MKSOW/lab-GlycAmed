@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import * as Sentry from "@sentry/react";
 import { setToken, clearToken, getToken } from "../../lib/storage";
 import { api, type AuthUser } from "../../lib/api";
 
@@ -26,6 +27,15 @@ export const useAuth = create<AuthState>((set) => ({
       const { token, user } = await api.login(email, password);
       setToken(token);
       set({ user, token, loading: false });
+      
+      // Identifier l'utilisateur dans Sentry (uniquement en prod)
+      if (import.meta.env.PROD) {
+        Sentry.setUser({
+          id: user.id,
+          email: user.email,
+          username: user.firstName,
+        });
+      }
     } catch (e) {
       set({ loading: false });
       throw e;
@@ -46,6 +56,11 @@ export const useAuth = create<AuthState>((set) => ({
   logout: () => {
     clearToken();
     set({ user: null, token: null });
+    
+    // Supprimer l'utilisateur de Sentry (uniquement en prod)
+    if (import.meta.env.PROD) {
+      Sentry.setUser(null);
+    }
   },
 
   hydrate: async () => {
