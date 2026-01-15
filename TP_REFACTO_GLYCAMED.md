@@ -951,9 +951,9 @@ Copiez ce template et remplissez-le au fur et à mesure du TP.
 ```markdown
 # Journal de bord - GlycAmed Production Ready
 
-**Nom** :
-**Date** :
-**Stack** : Vanilla JS / React / Next.js
+**Nom** : mamadou khaly sow
+**Date** : 15/01/2026
+**Stack** : React (Vite)
 
 ---
 
@@ -961,25 +961,29 @@ Copiez ce template et remplissez-le au fur et à mesure du TP.
 
 ### Ce que j'ai mis en place :
 
-- [ ] Configuration centralisée
-- [ ] Service API
-- [ ] Store/Context pour l'état global
-- [ ] Composants réutilisables
+- [x] Configuration centralisée
+- [x] Service API
+- [x] Store/Context pour l'état global
+- [x] Composants réutilisables
 
 ### Fichiers créés :
 
-1.
-2.
-3.
+1. `src/lib/config.ts` (Configuration avec variables d'env)
+2. `src/lib/api.ts` (Service API centralisé avec typage)
+3. `src/components/Gauge.tsx` (Composant UI réutilisable)
+4. `src/components/ErrorBoundary.tsx` (Gestion d'erreur globale)
 
 ### Fichiers modifiés :
 
-1.
-2.
+1. `src/features/auth/useAuth.ts` (Migration vers Zustand + Sentry)
+2. `src/main.tsx` (Initialisation Sentry)
 
 ### Difficultés :
 
-### Temps passé : \_\_\_min
+- Configuration de Sentry en mode développement (conflit avec window.Sentry)
+- Gestion des types TypeScript pour le store Zustand
+
+### Temps passé : 2h
 
 ---
 
@@ -987,13 +991,14 @@ Copiez ce template et remplissez-le au fur et à mesure du TP.
 
 ### Pages améliorées :
 
-- [ ] Login
-- [ ] Dashboard
-- [ ] Autre :
+- [x] Login (Utilisation de useAuth et api.ts)
+- [x] Dashboard (Extraction des Jauges)
+- [x] Autre : Gestion globale des erreurs avec ErrorBoundary
 
 ### Principal changement :
+Séparation claire entre la logique (hooks/store), les appels API (service) et l'affichage (composants). Le code est plus modulaire et moins répétitif.
 
-### Temps passé : \_\_\_min
+### Temps passé : 1h30
 
 ---
 
@@ -1001,15 +1006,16 @@ Copiez ce template et remplissez-le au fur et à mesure du TP.
 
 ### Tests créés :
 
-1.
-2.
-3.
+1. `tests/e2e/home.spec.ts` (Vérification de la page d'accueil)
+2. `tests/e2e/auth.spec.ts` (Flux de connexion complet)
+3. `tests/e2e/dashboard.spec.ts` (Affichage des stats après login)
 
-### Nombre de tests qui passent : **_ / _**
+### Nombre de tests qui passent : **3 / 3**
 
 ### data-testid ajoutés :
+`data-testid="login-email"`, `data-testid="login-password"`, `data-testid="login-button"`, `data-testid="gauge-sucre"`
 
-### Temps passé : \_\_\_min
+### Temps passé : 1h
 
 ---
 
@@ -1017,35 +1023,36 @@ Copiez ce template et remplissez-le au fur et à mesure du TP.
 
 ### Implémenté :
 
-- [ ] Initialisation
-- [ ] Identification utilisateur
-- [ ] Error Boundary (React)
+- [x] Initialisation (development & production)
+- [x] Identification utilisateur (dans useAuth.ts)
+- [x] Error Boundary (React + captureException)
 
 ### URL de votre projet Sentry :
+https://mamadoumds-72.sentry.io/issues/
 
-### Temps passé : \_\_\_min
+### Temps passé : 45min
 
 ---
 
 ## Récap global
 
-**Temps total** : **_h_**min
+**Temps total** : **5h 15min**
 
 **Ce que j'ai appris** :
 
-1.
-2.
-3.
+1. Comment structurer une application React pro (Config/API/State).
+2. L'importance du monitoring avec Sentry pour voir les erreurs réelles.
+3. Écrire des tests E2E robustes avec Playwright et les test-ids.
 
 **Ce qui reste à améliorer** :
 
-1.
-2.
+1. Ajouter plus de tests unitaires pour les utilitaires.
+2. Couvrir plus de cas d'erreurs dans les tests E2E.
 
 **Questions pour le prof** :
 
-1.
-2.
+1. Est-ce que Zustand est préféré à Context API pour des gros projets ?
+2. Comment gérer les mocks API plus efficacement en tests E2E ?
 ```
 
 ---
