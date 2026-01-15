@@ -12,6 +12,7 @@ import AuthPage from "../features/auth/AuthPage";
 import { useAuth } from "../features/auth/useAuth";
 import SharePage from "../features/share/SharePage";
 import ProfilePage from "../features/profile/ProfilePage";
+import TestSentryPage from "../features/error/TestSentryPage";
 
 
 function LayoutWithNavbar() {
@@ -63,7 +64,8 @@ export const router = createBrowserRouter([
     errorElement,
     children: [
       { path: "/", element: <DashboardPage /> },
-      { path: "/share", element: <SharePage /> }, 
+      { path: "/share", element: <SharePage /> },
+      { path: "/test-sentry", element: <TestSentryPage /> },
     ],
   },
 
@@ -72,15 +74,17 @@ export const router = createBrowserRouter([
     element: <LayoutWithNavbar />,
     errorElement,
     children: [
-      { element: <Protected />, children: [
-        { path: "/add", element: <AddPage /> },
-        { path: "/history", element: <HistoryPage /> },
-        { path: "/stats", element: <StatsPage /> },
-        { path: "/report", element: <ReportPage /> },
-        { path: "/leaderboard", element: <LeaderboardPage /> },
-        { path: "/feed", element: <FeedPage /> },
-        { path: "/profile", element: <ProfilePage /> },
-      ]},
+      {
+        element: <Protected />, children: [
+          { path: "/add", element: <AddPage /> },
+          { path: "/history", element: <HistoryPage /> },
+          { path: "/stats", element: <StatsPage /> },
+          { path: "/report", element: <ReportPage /> },
+          { path: "/leaderboard", element: <LeaderboardPage /> },
+          { path: "/feed", element: <FeedPage /> },
+          { path: "/profile", element: <ProfilePage /> },
+        ]
+      },
     ],
   },
 ]);
